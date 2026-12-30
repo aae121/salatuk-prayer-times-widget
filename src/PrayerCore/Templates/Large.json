@@ -54,6 +54,8 @@
         { "type": "TextBlock", "text": "${t.tomorrowFajr}", "size": "Small", "isSubtle": true, "wrap": false },
         { "type": "TextBlock", "text": "${tomorrowFajr}", "weight": "Bolder", "spacing": "None", "wrap": false } ] } ] },
 
-    { "type": "Container", "spacing": "Medium", "selectAction": { "type": "Action.Execute", "verb": "openSettings", "tooltip": "${t.changeSettings}" }, "items": [ { "type": "TextBlock", "text": "${method} · ${t.settings}", "size": "Small", "isSubtle": true, "wrap": true } ] }
+    { "type": "Container", "spacing": "Medium", "selectAction": { "type": "Action.Execute", "verb": "openSettings", "tooltip": "${t.changeSettings}" }, "items": [ { "type": "TextBlock", "text": "${method} · ${t.settings}", "size": "Small", "isSubtle": true, "wrap": true } ] },
+
+    { "type": "Container", "$when": "${trial.show}", "spacing": "Small", "selectAction": { "type": "Action.Execute", "verb": "buy", "tooltip": "${t.buyTip}" }, "items": [ { "type": "TextBlock", "text": "${trial.text}", "size": "Small", "isSubtle": true, "wrap": false } ] }
   ] } ]
 }

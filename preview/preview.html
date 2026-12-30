@@ -107,7 +107,7 @@ if (q.get("shot")) {
   w.appendChild(render(q.get("only"), light));
   document.getElementById("root").appendChild(w);
 } else {
-const sizes = [["small", "Small"], ["medium", "Medium"], ["large", "Large"], ["nolocation", "No location yet"], ["settings", "Settings page"], ["notifications", "Notifications page"], ["notifications-off", "Notifications (Windows off)"], ["location", "Location page"], ["results", "Search results"], ["noresults", "No results"], ["ar-small", "Arabic small"], ["ar-medium", "Arabic medium"], ["ar-large", "Arabic large"], ["ar-settings", "Arabic settings"], ["ar-results", "Arabic results"], ["ar-notifications", "Arabic notifications"]];
+const sizes = [["small", "Small"], ["medium", "Medium"], ["large", "Large"], ["nolocation", "No location yet"], ["settings", "Settings page"], ["notifications", "Notifications page"], ["notifications-off", "Notifications (Windows off)"], ["location", "Location page"], ["results", "Search results"], ["noresults", "No results"], ["ar-small", "Arabic small"], ["ar-medium", "Arabic medium"], ["ar-large", "Arabic large"], ["ar-settings", "Arabic settings"], ["ar-results", "Arabic results"], ["ar-notifications", "Arabic notifications"], ["trial-medium", "Trial (medium)"], ["trial-large", "Trial, last day (large)"], ["trial-ended", "Trial ended"], ["ar-trial-ended", "Arabic trial ended"]];
 for (const light of [true, false]) {
   const board = document.createElement("div");
   board.className = "board " + (light ? "light" : "dark");

@@ -63,6 +63,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
             catch (Exception e) { Log.Write($"Recover failed: {e.Message}"); }
             _timer = new Timer(_ => Tick(), null, RefreshPolicy.UntilNextMinute(DateTime.Now), Timeout.InfiniteTimeSpan);
             WindowsAccent.WatchChanges(PushAll);
+            StoreLicence.Watch(PushAll);
         }
         _ = RefreshLocationAsync(force: true);
     }
@@ -98,6 +99,9 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
         {
             case "refresh":
                 _ = RefreshLocationAsync(force: true);
+                break;
+            case "buy":
+                _ = Launcher.LaunchUriAsync(StoreLicence.StorePage);
                 break;
             case "openNotificationSettings":
                 _ = Launcher.LaunchUriAsync(new Uri("ms-settings:notifications"));
@@ -230,6 +234,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
         SyncAlerts(); // adds the next day's notifications as days pass
         // Location is looked up only while a widget is on screen; the refresh pushes again when done.
         if (RefreshPolicy.LocationRefreshDue(active.Count > 0, _fixTime, DateTime.Now)) _ = RefreshLocationAsync(force: false);
+        _ = StoreLicence.RefreshAsync(PushAll); // at most every 30 minutes
     }
 
     static async Task RefreshLocationAsync(bool force)
@@ -272,6 +277,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
             fix = _fix;
         }
         if (fix is null) return; // keep what was scheduled for the last known place
+        if (StoreLicence.Current.Kind == LicenceKind.Ended) { AlertScheduler.Sync([]); return; } // no notifications once the trial is over
         try
         {
             var settings = Store.Load();
@@ -301,6 +307,11 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
                 template = CustomizeForm.Template(page, rtl);
                 data = CustomizeForm.BuildData(settings, page == CustomizePage.Results ? w.Form.Query : null, windows, page == CustomizePage.Notifications && AlertScheduler.NotificationsOff);
             }
+            else if (StoreLicence.Current.Kind == LicenceKind.Ended)
+            {
+                template = CardTemplates.TrialEnded(rtl);
+                data = CardData.BuildTrialEnded(settings, windows);
+            }
             else if (fix is null)
             {
                 template = CardTemplates.Get(CoreSize.Medium, hasLocation: false, rtl);
@@ -311,7 +322,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
                 var size = Map(w.Size);
                 template = CardTemplates.Get(size, hasLocation: true, rtl, settings.Colour);
                 var tz = LocationResolver.TimeZoneFor(settings);
-                data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size, windows, WindowsAccent.Current());
+                data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size, windows, WindowsAccent.Current(), StoreLicence.Current);
             }
             WidgetManager.GetDefault().UpdateWidget(new WidgetUpdateRequestOptions(id) { Template = template, Data = data });
             string kind = w.Form.Page is CustomizePage shown ? shown.ToString() : fix is null ? "NoLocation" : Map(w.Size).ToString();

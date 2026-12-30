@@ -1,0 +1,17 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.6",
+  "verticalContentAlignment": "Center",
+  "body": [
+    { "type": "Container", "rtl": false, "items": [
+    { "type": "TextBlock", "text": "${title}", "weight": "Bolder", "size": "Medium", "wrap": true, "horizontalAlignment": "Center" },
+    { "type": "TextBlock", "text": "${message}", "wrap": true, "horizontalAlignment": "Center", "spacing": "Small" },
+    {
+      "type": "ActionSet",
+      "horizontalAlignment": "Center",
+      "actions": [ { "type": "Action.Execute", "title": "${t.buy}", "verb": "buy", "style": "positive", "tooltip": "${t.buyTip}" } ]
+    }
+  ] }
+  ]
+}

@@ -58,6 +58,11 @@ public sealed class Texts
         ? Digits(use24h ? t.ToString("HH:mm", Inv) : $"{t.ToString("h:mm", Inv)} {(t.Hour < 12 ? "ص" : "م")}")
         : t.ToString(use24h ? "HH:mm" : "h:mm tt", Inv);
 
+    /// <summary>"Free trial · 5 days left"; Arabic counts days as يوم واحد, يومان, ٣–١٠ أيام, then يومًا.</summary>
+    public string TrialLeft(int days) => Rtl
+        ? "نسخة تجريبية · باقي " + days switch { 1 => "يوم واحد", 2 => "يومان", >= 3 and <= 10 => Digits($"{days} أيام"), _ => Digits($"{days} يومًا") }
+        : $"Free trial · {days} {(days == 1 ? "day" : "days")} left";
+
     /// <summary>"20 minutes", "٢٠ دقيقة" (Arabic uses the plural دقائق for 3 to 10).</summary>
     public string Minutes(int n) => Rtl
         ? Digits($"{n} {(n is >= 3 and <= 10 ? "دقائق" : "دقيقة")}")
@@ -134,6 +139,8 @@ public sealed class Texts
             ["alertBefore"] = "Notify before prayer", ["alertOff"] = "Off", ["alertAtTime"] = "At prayer time",
             ["notificationsOff"] = "Notifications are off in Windows.", ["openNotificationSettings"] = "Open settings",
             ["colourGreen"] = "Green", ["colourAmber"] = "Amber", ["colourRed"] = "Red",
+            ["buy"] = "Buy", ["buyTip"] = "Open Salatuk in the Microsoft Store", ["trialEndedTitle"] = "Your free trial has ended",
+            ["trialEndedBody"] = "Buy Salatuk to keep your prayer times and notifications.",
             ["lastThirdBegun"] = "The last third of the night has begun", ["alertOn"] = "On", ["alertSilent"] = "Silent",
             ["notifications"] = "Notifications", ["alertBeforeShort"] = "Before", ["alertAtShort"] = "At time",
             ["followingDevice"] = "Following this device", ["setTo"] = "Set to {0}",
@@ -171,6 +178,8 @@ public sealed class Texts
             ["alertBefore"] = "تنبيه قبل الصلاة", ["alertOff"] = "إيقاف", ["alertAtTime"] = "عند دخول الوقت",
             ["notificationsOff"] = "الإشعارات متوقفة في Windows.", ["openNotificationSettings"] = "فتح الإعدادات",
             ["colourGreen"] = "أخضر", ["colourAmber"] = "كهرماني", ["colourRed"] = "أحمر",
+            ["buy"] = "شراء", ["buyTip"] = "فتح «صلاتك» في Microsoft Store", ["trialEndedTitle"] = "انتهت الفترة التجريبية",
+            ["trialEndedBody"] = "اشترِ «صلاتك» لتستمر مواقيت الصلاة والتنبيهات.",
             ["lastThirdBegun"] = "بدأ الثلث الأخير من الليل", ["alertOn"] = "تشغيل", ["alertSilent"] = "صامت",
             ["notifications"] = "الإشعارات", ["alertBeforeShort"] = "قبل", ["alertAtShort"] = "عند الوقت",
             ["followingDevice"] = "يتبع موقع هذا الجهاز", ["setTo"] = "المدينة: {0}",

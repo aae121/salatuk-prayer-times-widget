@@ -7,13 +7,15 @@ Salatuk is a prayer times widget for the Windows 11 Widgets board. This policy e
 ## What it uses
 
 - **Your location.** If you allow it, the widget asks Windows for your device's location so it can calculate prayer times for where you are. You can turn this off at any time in **Settings → Privacy & security → Location**, or choose a city in the widget instead.
-- **Your settings.** The city you pick, calculation method, Asr method, clock format, language and colour.
+- **Your settings.** The city you pick, calculation method, Asr method, clock format, language, colour and notification choices.
 
 ## Where it goes
 
 - **Everything stays on your PC.** Prayer times are calculated on your device. City names come from a list built into the app.
 - **The widget itself makes no network requests.** It has no accounts, ads, analytics or tracking, and it does not sell, share or upload your information.
-- Windows' location service, which the widget asks for your position, is run by Microsoft under the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement).
+- **Notifications** are scheduled with Windows on your PC; nothing is sent to a server to deliver them.
+- **Your licence.** To know whether you are in the free trial or have bought the app, the widget asks the Microsoft Store on your PC. The app never sees your Microsoft account or payment details.
+- Windows' location service and the Microsoft Store, which the widget asks for your position and your licence, are run by Microsoft under the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement).
 
 ## What is stored
 

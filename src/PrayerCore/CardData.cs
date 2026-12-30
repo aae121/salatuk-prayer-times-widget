@@ -39,6 +39,9 @@ public static class CardTemplates
         return colour == CardColour.Accent ? t : t.Replace("\"color\": \"Accent\"", $"\"color\": \"{AccentColors.TextColour(colour)}\"");
     }
 
+    /// <summary>The card shown once the Store trial has ended.</summary>
+    public static string TrialEnded(bool rtl = false) => Directed(Load("TrialEnded"), rtl);
+
     /// <summary>Every template wraps its body in one container with "rtl": false; Arabic flips it.</summary>
     internal static string Directed(string template, bool rtl) =>
         rtl ? template.Replace("\"rtl\": false", "\"rtl\": true") : template;
@@ -58,7 +61,8 @@ public static class CardData
 {
     /// <param name="windows">The Windows display language, used when the language setting is Automatic.</param>
     /// <param name="accent">The Windows accent colour; Windows' default blue when unknown.</param>
-    public static string Build(DateTime nowLocal, LocationFix fix, TimeZoneInfo tz, WidgetSettings s, WidgetSize size, CultureInfo? windows = null, AccentColors? accent = null)
+    /// <param name="licence">The Store licence; during the trial Medium and Large show the days left. Null counts as bought.</param>
+    public static string Build(DateTime nowLocal, LocationFix fix, TimeZoneInfo tz, WidgetSettings s, WidgetSize size, CultureInfo? windows = null, AccentColors? accent = null, LicenceState? licence = null)
     {
         var colors = AccentColors.For(s.Colour, accent);
         var tx = Texts.For(s.Language, windows);
@@ -140,6 +144,7 @@ public static class CardData
                 iconLight = nextIconLight, iconDark = nextIconDark,
             },
             ["after"] = new { name = afterName, time = Format(afterTime, s.Use24h) },
+            ["trial"] = new { show = licence?.Kind == LicenceKind.Trial, text = licence?.Kind == LicenceKind.Trial ? tx.TrialLeft(licence.DaysLeft) : "" },
         };
         var ui = new Dictionary<string, object?>
         {
@@ -174,5 +179,12 @@ public static class CardData
     {
         var tx = Texts.For(s?.Language ?? UiLanguage.Auto, windows);
         return JsonSerializer.Serialize(new { t = tx.Labels(), message = tx["noLocation"] });
+    }
+
+    /// <summary>The card shown in every size once the trial is over.</summary>
+    public static string BuildTrialEnded(WidgetSettings? s = null, CultureInfo? windows = null)
+    {
+        var tx = Texts.For(s?.Language ?? UiLanguage.Auto, windows);
+        return JsonSerializer.Serialize(new { t = tx.Labels(), title = tx["trialEndedTitle"], message = tx["trialEndedBody"] });
     }
 }

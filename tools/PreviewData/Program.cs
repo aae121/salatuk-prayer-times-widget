@@ -28,6 +28,11 @@ cards["ar-results"] = new { template = JsonDocument.Parse(CustomizeForm.Template
 foreach (var (key, light, dark) in new[] { ("green", "#0F7B0F", "#6CCB5F"), ("orange", "#BC4B09", "#FF9F5A"), ("purple", "#6B47B8", "#C5A8FF"), ("rose", "#B8245C", "#FF8DB4") })
     cards["accent-" + key] = new { template = JsonDocument.Parse(CardTemplates.Get(WidgetSize.Medium, true)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, s, WidgetSize.Medium, null, new AccentColors(Rgb.Parse(light), Rgb.Parse(dark)))).RootElement, accent = new { light, dark } };
 cards["accent-neutral"] = new { template = JsonDocument.Parse(CardTemplates.Get(WidgetSize.Medium, true, colour: CardColour.Neutral)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, s with { Colour = CardColour.Neutral }, WidgetSize.Medium)).RootElement };
+// The Store trial: the days-left line, and the card once it has ended.
+cards["trial-medium"] = new { template = JsonDocument.Parse(CardTemplates.Get(WidgetSize.Medium, true)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, s, WidgetSize.Medium, licence: new LicenceState(LicenceKind.Trial, 5))).RootElement };
+cards["trial-large"] = new { template = JsonDocument.Parse(CardTemplates.Get(WidgetSize.Large, true)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, s, WidgetSize.Large, licence: new LicenceState(LicenceKind.Trial, 1))).RootElement };
+cards["trial-ended"] = new { template = JsonDocument.Parse(CardTemplates.TrialEnded()).RootElement, data = JsonDocument.Parse(CardData.BuildTrialEnded(s)).RootElement };
+cards["ar-trial-ended"] = new { template = JsonDocument.Parse(CardTemplates.TrialEnded(rtl: true)).RootElement, data = JsonDocument.Parse(CardData.BuildTrialEnded(ar)).RootElement };
 // The colour choices: text and drawings in the board's green, amber and red.
 foreach (var c in new[] { CardColour.Green, CardColour.Amber, CardColour.Red })
     cards["colour-" + c.ToString().ToLowerInvariant()] = new { template = JsonDocument.Parse(CardTemplates.Get(WidgetSize.Medium, true, colour: c)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, s with { Colour = c }, WidgetSize.Medium)).RootElement };
