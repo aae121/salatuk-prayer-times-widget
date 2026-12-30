@@ -12,7 +12,7 @@ public static class PrayerCalculator
 
     public static PrayerDay Compute(DateOnly date, double lat, double lon, TimeZoneInfo tz, Method method, AsrMethod asr)
     {
-        var p = CalculationMethods.Get(method);
+        var p = CalculationMethods.Get(CalculationMethods.Resolve(method, tz));
         double offset = tz.GetUtcOffset(date.ToDateTime(new TimeOnly(12, 0))).TotalHours;
         double jd = JulianDate(date.Year, date.Month, date.Day) - lon / (15.0 * 24.0);
         double asrFactor = asr == AsrMethod.Hanafi ? 2 : 1;
@@ -57,6 +57,14 @@ public static class PrayerCalculator
         DateTime At(double h) => date.ToDateTime(TimeOnly.MinValue).AddMinutes(Math.Round(h * 60));
         return new PrayerDay(date, At(fajr), At(sunrise), At(dhuhr), At(asrT), At(sunset), At(isha));
     }
+
+    /// <summary>
+    /// Night times for the night starting on <paramref name="evening"/>: Midnight is halfway from Maghrib to the
+    /// next Fajr; the last third starts two-thirds of the way from Isha to the next Fajr.
+    /// </summary>
+    public static (DateTime Midnight, DateTime LastThird) Night(PrayerDay evening, PrayerDay nextDay) =>
+        (evening.Maghrib + (nextDay.Fajr - evening.Maghrib) / 2,
+         evening.Isha + (nextDay.Fajr - evening.Isha) * 2 / 3);
 
     static double RiseSetTime(double jd, double t, double lat, bool ccw)
     {

@@ -8,29 +8,33 @@
       "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "Refresh location" },
       "items": [
         { "type": "TextBlock", "text": "${city}", "weight": "Bolder", "size": "Large", "wrap": false },
-        { "type": "TextBlock", "text": "${hijri} · ${gregorian}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": true }
+        { "type": "TextBlock", "text": "${gregorian} · ${hijri}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": false }
       ]
     },
     {
       "type": "Container",
-      "style": "emphasis",
+      "style": "accent",
       "spacing": "Medium",
       "items": [
         {
           "type": "ColumnSet",
           "columns": [
             {
-              "type": "Column", "width": "stretch",
+              "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
+              "items": [ { "type": "Image", "url": "${concat('ms-appx:///Assets/Prayer/', next.icon, '-accent-', if($host.isLightTheme, 'light', 'dark'), '.png')}", "width": "44px", "height": "44px", "altText": "${next.name}" } ]
+            },
+            {
+              "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
               "items": [
-                { "type": "TextBlock", "text": "Next prayer", "size": "Small", "isSubtle": true },
-                { "type": "TextBlock", "text": "${next.name}", "size": "Large", "weight": "Bolder", "color": "Accent", "spacing": "None" }
+                { "type": "TextBlock", "text": "Next prayer", "size": "Small", "isSubtle": true, "wrap": false },
+                { "type": "TextBlock", "text": "${next.name}", "size": "Large", "weight": "Bolder", "color": "Accent", "spacing": "None", "wrap": false }
               ]
             },
             {
-              "type": "Column", "width": "auto", "verticalContentAlignment": "Bottom",
+              "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
               "items": [
-                { "type": "TextBlock", "text": "${next.time}", "size": "Medium", "weight": "Bolder", "horizontalAlignment": "Right" },
-                { "type": "TextBlock", "text": "${next.countdown}", "size": "Small", "color": "Accent", "spacing": "None", "horizontalAlignment": "Right" }
+                { "type": "TextBlock", "text": "${next.time}", "size": "ExtraLarge", "weight": "Bolder", "horizontalAlignment": "Right", "wrap": false },
+                { "type": "TextBlock", "text": "${next.countdown}", "weight": "Bolder", "color": "Accent", "spacing": "None", "horizontalAlignment": "Right", "wrap": false }
               ]
             }
           ]
@@ -40,21 +44,60 @@
     {
       "type": "ColumnSet",
       "$data": "${prayers}",
-      "spacing": "Small",
+      "spacing": "Default",
       "columns": [
-        { "type": "Column", "width": "stretch", "items": [ { "type": "TextBlock", "text": "${name}", "size": "Medium", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ] },
-        { "type": "Column", "width": "auto", "items": [ { "type": "TextBlock", "text": "${time}", "size": "Medium", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ] }
+        {
+          "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
+          "items": [ { "type": "Image", "url": "${concat('ms-appx:///Assets/Prayer/', icon, '-', if(isNext, 'accent-', ''), if($host.isLightTheme, 'light', 'dark'), '.png')}", "width": "20px", "height": "20px", "altText": "${name}" } ]
+        },
+        {
+          "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
+          "items": [ { "type": "TextBlock", "text": "${name}", "isSubtle": "${isPast}", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ]
+        },
+        {
+          "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
+          "items": [ { "type": "TextBlock", "text": "${time}", "isSubtle": "${isPast}", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ]
+        }
       ]
     },
     {
-      "type": "ColumnSet",
+      "type": "Container",
       "separator": true,
       "spacing": "Medium",
-      "columns": [
-        { "type": "Column", "width": "stretch", "items": [ { "type": "TextBlock", "text": "Tomorrow's Fajr", "isSubtle": true } ] },
-        { "type": "Column", "width": "auto", "items": [ { "type": "TextBlock", "text": "${tomorrowFajr}", "isSubtle": true } ] }
+      "items": [
+        {
+          "type": "ColumnSet",
+          "$data": "${night}",
+          "spacing": "Default",
+          "columns": [
+            {
+              "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
+              "items": [ { "type": "Image", "url": "${concat('ms-appx:///Assets/Prayer/', icon, '-', if($host.isLightTheme, 'light', 'dark'), '.png')}", "width": "20px", "height": "20px", "altText": "${name}" } ]
+            },
+            {
+              "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
+              "items": [ { "type": "TextBlock", "text": "${name}", "isSubtle": true } ]
+            },
+            {
+              "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
+              "items": [ { "type": "TextBlock", "text": "${time}", "isSubtle": true } ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "spacing": "Small",
+          "columns": [
+            {
+              "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
+              "items": [ { "type": "Image", "url": "${concat('ms-appx:///Assets/Prayer/fajr-', if($host.isLightTheme, 'light', 'dark'), '.png')}", "width": "20px", "height": "20px", "altText": "Tomorrow's Fajr" } ]
+            },
+            { "type": "Column", "width": "stretch", "verticalContentAlignment": "Center", "items": [ { "type": "TextBlock", "text": "Tomorrow's Fajr", "isSubtle": true } ] },
+            { "type": "Column", "width": "auto", "verticalContentAlignment": "Center", "items": [ { "type": "TextBlock", "text": "${tomorrowFajr}", "isSubtle": true } ] }
+          ]
+        }
       ]
     },
-    { "type": "TextBlock", "text": "${method}", "size": "Small", "isSubtle": true, "spacing": "Small", "wrap": true }
+    { "type": "TextBlock", "text": "${method}", "size": "Small", "isSubtle": true, "spacing": "Small", "wrap": false }
   ]
 }

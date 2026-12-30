@@ -1,0 +1,1 @@
+﻿function assert(c, m) { if (!c) throw new Error(m || 'assert'); } assert.ok = assert; assert.strictEqual = (a, b, m) => assert(a === b, m); assert.notStrictEqual = (a, b, m) => assert(a !== b, m); assert.equal = (a, b, m) => assert(a == b, m); assert.fail = (m) => { throw new Error(m); }; module.exports = assert;

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using PrayerCore;
@@ -69,6 +69,7 @@ public class CardDataTests
 
         Assert.Equal($"{cal.GetDayOfMonth(date)} Shaban {cal.GetYear(date)}", root.GetProperty("hijri").GetString());
         Assert.Equal("Friday, 15 January 2027", root.GetProperty("gregorian").GetString());
+        Assert.Equal("Fri 15 Jan", root.GetProperty("shortDate").GetString());
     }
 
     [Fact]
@@ -77,6 +78,41 @@ public class CardDataTests
         var now = new DateTime(2027, 1, 15, 9, 0, 0);
         Assert.False(string.IsNullOrEmpty(Build(now, size: WidgetSize.Large).GetProperty("tomorrowFajr").GetString()));
         Assert.False(Build(now, size: WidgetSize.Small).TryGetProperty("tomorrowFajr", out _));
+    }
+
+    [Fact]
+    public void Prayers_carry_icon_and_past_flag()
+    {
+        var root = Build(new DateTime(2027, 1, 15, 13, 45, 0));
+        var prayers = root.GetProperty("prayers").EnumerateArray().ToList();
+
+        Assert.Equal(new[] { "fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha" }, prayers.Select(p => p.GetProperty("icon").GetString()));
+        Assert.Equal(new[] { true, true, true, false, false, false }, prayers.Select(p => p.GetProperty("isPast").GetBoolean()));
+        Assert.Equal("asr", root.GetProperty("next").GetProperty("icon").GetString());
+    }
+
+    [Fact]
+    public void After_is_the_prayer_following_next()
+    {
+        var root = Build(new DateTime(2027, 1, 15, 13, 45, 0));
+        Assert.Equal("Maghrib", root.GetProperty("after").GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public void After_Isha_the_following_prayer_is_tomorrow_Dhuhr()
+    {
+        var root = Build(new DateTime(2027, 1, 15, 22, 0, 0));
+        Assert.Equal("Dhuhr", root.GetProperty("after").GetProperty("name").GetString());
+        Assert.All(root.GetProperty("prayers").EnumerateArray(), p => Assert.True(p.GetProperty("isPast").GetBoolean()));
+    }
+
+    [Fact]
+    public void After_Maghrib_following_prayer_is_tomorrow_Fajr()
+    {
+        var d = PrayerCalculator.Compute(new DateOnly(2027, 1, 15), CairoFix.Lat, CairoFix.Lon, Cairo, Method.Egyptian, AsrMethod.Standard);
+        var root = Build(d.Maghrib.AddMinutes(5));
+        Assert.Equal("Isha", root.GetProperty("next").GetProperty("name").GetString());
+        Assert.Equal("Fajr", root.GetProperty("after").GetProperty("name").GetString());
     }
 
     [Fact]

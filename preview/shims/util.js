@@ -1,0 +1,1 @@
+﻿module.exports = { inspect: (o) => JSON.stringify(o), isDeepStrictEqual: (a, b) => JSON.stringify(a) === JSON.stringify(b), promisify: (f) => f, TextEncoder: globalThis.TextEncoder, TextDecoder: globalThis.TextDecoder, format: (...a) => a.join(' '), inherits: (c, p) => { c.prototype = Object.create(p.prototype); }, deprecate: (f) => f };

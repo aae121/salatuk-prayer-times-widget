@@ -8,20 +8,32 @@
       "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "Refresh location" },
       "items": [
         { "type": "TextBlock", "text": "${city}", "weight": "Bolder", "size": "Medium", "wrap": false },
-        { "type": "TextBlock", "text": "${hijri}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": false },
-        { "type": "TextBlock", "text": "${gregorian}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": false }
+        { "type": "TextBlock", "text": "${shortDate} · ${hijri}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": false }
       ]
     },
     {
       "type": "Container",
-      "style": "emphasis",
-      "spacing": "Small",
+      "style": "accent",
+      "spacing": "Medium",
       "items": [
         {
           "type": "ColumnSet",
           "columns": [
-            { "type": "Column", "width": "stretch", "items": [ { "type": "TextBlock", "text": "${next.name}", "weight": "Bolder", "color": "Accent" } ] },
-            { "type": "Column", "width": "auto", "items": [ { "type": "TextBlock", "text": "${next.countdown}", "weight": "Bolder", "color": "Accent" } ] }
+            {
+              "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
+              "items": [ { "type": "Image", "url": "${concat('ms-appx:///Assets/Prayer/', next.icon, '-accent-', if($host.isLightTheme, 'light', 'dark'), '.png')}", "width": "30px", "height": "30px", "altText": "${next.name}" } ]
+            },
+            {
+              "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
+              "items": [
+                { "type": "TextBlock", "text": "Next · ${next.name}", "size": "Small", "weight": "Bolder", "color": "Accent", "wrap": false },
+                { "type": "TextBlock", "text": "${next.time}", "size": "Large", "weight": "Bolder", "spacing": "None", "wrap": false }
+              ]
+            },
+            {
+              "type": "Column", "width": "auto", "verticalContentAlignment": "Bottom",
+              "items": [ { "type": "TextBlock", "text": "${next.countdown}", "weight": "Bolder", "color": "Accent", "wrap": false } ]
+            }
           ]
         }
       ]
@@ -29,10 +41,35 @@
     {
       "type": "ColumnSet",
       "$data": "${prayers}",
+      "spacing": "None",
+      "columns": [
+        {
+          "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
+          "items": [ { "type": "Image", "url": "${concat('ms-appx:///Assets/Prayer/', icon, '-', if(isNext, 'accent-', ''), if($host.isLightTheme, 'light', 'dark'), '.png')}", "width": "16px", "height": "16px", "altText": "${name}" } ]
+        },
+        {
+          "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
+          "items": [ { "type": "TextBlock", "text": "${name}", "isSubtle": "${isPast}", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ]
+        },
+        {
+          "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
+          "items": [ { "type": "TextBlock", "text": "${time}", "isSubtle": "${isPast}", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ]
+        }
+      ]
+    },
+    {
+      "type": "ColumnSet",
+      "separator": true,
       "spacing": "Small",
       "columns": [
-        { "type": "Column", "width": "stretch", "items": [ { "type": "TextBlock", "text": "${name}", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ] },
-        { "type": "Column", "width": "auto", "items": [ { "type": "TextBlock", "text": "${time}", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ] }
+        {
+          "type": "Column", "width": "stretch",
+          "items": [ { "type": "TextBlock", "text": "${night[0].name} ${night[0].time}", "size": "Small", "isSubtle": true, "wrap": false } ]
+        },
+        {
+          "type": "Column", "width": "auto",
+          "items": [ { "type": "TextBlock", "text": "${night[1].name} ${night[1].time}", "size": "Small", "isSubtle": true, "wrap": false } ]
+        }
       ]
     }
   ]

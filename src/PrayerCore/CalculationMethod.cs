@@ -1,6 +1,6 @@
 ﻿namespace PrayerCore;
 
-public enum Method { Egyptian, UmmAlQura, MuslimWorldLeague, Isna, Dubai, Karachi, Kuwait, Qatar, Singapore, Turkey }
+public enum Method { Auto, Egyptian, UmmAlQura, MuslimWorldLeague, Isna, Dubai, Karachi, Kuwait, Qatar, Singapore, Turkey }
 
 public enum AsrMethod { Standard, Hanafi }
 
@@ -24,11 +24,35 @@ public static class CalculationMethods
         Method.Qatar => new(18, null, 90),
         Method.Singapore => new(20, 18, null),
         Method.Turkey => new(18, 17, null),
-        _ => throw new ArgumentOutOfRangeException(nameof(m)),
+        _ => throw new ArgumentOutOfRangeException(nameof(m), "Resolve Auto with ForTimeZone first"),
     };
+
+    /// <summary>The method used by the local authority of the region the time zone belongs to.</summary>
+    public static Method ForTimeZone(TimeZoneInfo tz)
+    {
+        string id = tz.Id;
+        if (!id.Contains('/') && TimeZoneInfo.TryConvertWindowsIdToIanaId(id, out var iana)) id = iana;
+        return id switch
+        {
+            "Africa/Cairo" => Method.Egyptian,
+            "Asia/Riyadh" or "Asia/Aden" => Method.UmmAlQura,
+            "Asia/Dubai" or "Asia/Muscat" => Method.Dubai,
+            "Asia/Kuwait" => Method.Kuwait,
+            "Asia/Qatar" or "Asia/Bahrain" => Method.Qatar,
+            "Asia/Karachi" or "Asia/Kolkata" or "Asia/Calcutta" or "Asia/Dhaka" or "Asia/Kabul" => Method.Karachi,
+            "Asia/Singapore" or "Asia/Jakarta" or "Asia/Pontianak" or "Asia/Makassar" or "Asia/Jayapura"
+                or "Asia/Kuala_Lumpur" or "Asia/Kuching" or "Asia/Brunei" => Method.Singapore,
+            "Europe/Istanbul" => Method.Turkey,
+            _ when id.StartsWith("America/") => Method.Isna,
+            _ => Method.MuslimWorldLeague,
+        };
+    }
+
+    public static Method Resolve(Method m, TimeZoneInfo tz) => m == Method.Auto ? ForTimeZone(tz) : m;
 
     public static string DisplayName(Method m) => m switch
     {
+        Method.Auto => "Automatic (by location)",
         Method.Egyptian => "Egyptian General Authority",
         Method.UmmAlQura => "Umm al-Qura (Makkah)",
         Method.MuslimWorldLeague => "Muslim World League",

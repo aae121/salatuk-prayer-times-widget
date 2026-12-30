@@ -1,0 +1,226 @@
+using System.Runtime.InteropServices;
+using Microsoft.Windows.Widgets.Providers;
+using PrayerCore;
+using Windows.Storage;
+using Windows.System;
+using CoreSize = PrayerCore.WidgetSize;
+using HostSize = Microsoft.Windows.Widgets.WidgetSize;
+
+namespace PrayerWidget;
+
+/// <summary>
+/// Widgets Board provider. The host may create several instances of this class in one process,
+/// so all state is static and guarded by <see cref="Gate"/>.
+/// </summary>
+[ComVisible(true)]
+[ComDefaultInterface(typeof(IWidgetProvider))]
+[Guid("5E4A1F0C-8D2B-4C1E-9A3F-7B6D2E8C4F10")]
+public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
+{
+    public static readonly ManualResetEvent NoWidgetsLeft = new(false);
+
+    sealed class WidgetState(string id, HostSize size, bool active)
+    {
+        public string Id = id;
+        public HostSize Size = size;
+        public bool Active = active;
+        public bool Customizing;
+    }
+
+    static readonly TimeSpan LocationMaxAge = TimeSpan.FromMinutes(30);
+    static readonly object Gate = new();
+    static readonly Dictionary<string, WidgetState> Widgets = new();
+    static readonly SettingsStore Store = new(ApplicationData.Current.LocalFolder.Path);
+    static readonly LocationResolver Resolver = new(new WindowsLocationSource(), Store);
+    static readonly SemaphoreSlim ResolveLock = new(1, 1);
+    static LocationFix? _fix;
+    static DateTime _fixTime = DateTime.MinValue;
+    static DateOnly _lastDate = DateOnly.FromDateTime(DateTime.Now);
+    static Timer? _timer;
+    static bool _recovered;
+
+    public WidgetProvider()
+    {
+        lock (Gate)
+        {
+            if (_recovered) return;
+            _recovered = true;
+            _fix = Store.LoadCachedFix();
+            try
+            {
+                foreach (var info in WidgetManager.GetDefault().GetWidgetInfos() ?? [])
+                {
+                    var ctx = info.WidgetContext;
+                    Widgets[ctx.Id] = new WidgetState(ctx.Id, ctx.Size, ctx.IsActive);
+                }
+            }
+            catch (Exception e) { Log.Write($"Recover failed: {e.Message}"); }
+            _timer = new Timer(_ => Tick(), null, TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(60));
+        }
+        _ = RefreshLocationAsync(force: true);
+    }
+
+    public void CreateWidget(WidgetContext ctx)
+    {
+        lock (Gate) Widgets[ctx.Id] = new WidgetState(ctx.Id, ctx.Size, ctx.IsActive);
+        NoWidgetsLeft.Reset();
+        Push(ctx.Id);
+        _ = RefreshLocationAsync(force: _fix is null);
+    }
+
+    public void DeleteWidget(string widgetId, string customState)
+    {
+        lock (Gate)
+        {
+            Widgets.Remove(widgetId);
+            if (Widgets.Count == 0) NoWidgetsLeft.Set();
+        }
+    }
+
+    public void OnActionInvoked(WidgetActionInvokedArgs args)
+    {
+        var id = args.WidgetContext.Id;
+        switch (args.Verb)
+        {
+            case "refresh":
+                _ = RefreshLocationAsync(force: true);
+                break;
+            case "openLocationSettings":
+                _ = Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
+                break;
+            case "saveSettings":
+                Store.Save(CustomizeForm.Parse(args.Data ?? "{}", Store.Load()));
+                SetCustomizing(id, false);
+                _ = RefreshLocationAsync(force: true);
+                break;
+            case "cancelCustomize":
+                SetCustomizing(id, false);
+                break;
+        }
+    }
+
+    public void OnWidgetContextChanged(WidgetContextChangedArgs args)
+    {
+        var ctx = args.WidgetContext;
+        lock (Gate)
+        {
+            if (Widgets.TryGetValue(ctx.Id, out var w)) w.Size = ctx.Size;
+        }
+        Push(ctx.Id);
+    }
+
+    public void Activate(WidgetContext ctx)
+    {
+        lock (Gate)
+        {
+            if (!Widgets.TryGetValue(ctx.Id, out var w)) Widgets[ctx.Id] = w = new WidgetState(ctx.Id, ctx.Size, true);
+            w.Active = true;
+            w.Size = ctx.Size;
+        }
+        Push(ctx.Id);
+        if (DateTime.Now - _fixTime > LocationMaxAge) _ = RefreshLocationAsync(force: false);
+    }
+
+    public void Deactivate(string widgetId)
+    {
+        lock (Gate)
+        {
+            if (Widgets.TryGetValue(widgetId, out var w)) w.Active = false;
+        }
+    }
+
+    public void OnCustomizationRequested(WidgetCustomizationRequestedArgs args) => SetCustomizing(args.WidgetContext.Id, true);
+
+    static void SetCustomizing(string id, bool on)
+    {
+        lock (Gate)
+        {
+            if (Widgets.TryGetValue(id, out var w)) w.Customizing = on;
+        }
+        Push(id);
+    }
+
+    static void Tick()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        if (today != _lastDate || DateTime.Now - _fixTime > LocationMaxAge)
+        {
+            _lastDate = today;
+            _ = RefreshLocationAsync(force: false);
+            return; // the refresh pushes when done
+        }
+        List<string> active;
+        lock (Gate) active = Widgets.Values.Where(w => w.Active).Select(w => w.Id).ToList();
+        foreach (var id in active) Push(id);
+    }
+
+    static async Task RefreshLocationAsync(bool force)
+    {
+        if (!await ResolveLock.WaitAsync(0)) return; // a refresh is already running
+        try
+        {
+            if (force || DateTime.Now - _fixTime > LocationMaxAge)
+            {
+                TimeZoneInfo.ClearCachedData(); // pick up time zone changes when travelling
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+                var fix = await Resolver.ResolveAsync(Store.Load(), cts.Token);
+                lock (Gate)
+                {
+                    _fix = fix;
+                    _fixTime = DateTime.Now;
+                }
+            }
+        }
+        catch (Exception e) { Log.Write($"Refresh failed: {e.Message}"); }
+        finally { ResolveLock.Release(); }
+        PushAll();
+    }
+
+    static void PushAll()
+    {
+        List<string> ids;
+        lock (Gate) ids = Widgets.Keys.ToList();
+        foreach (var id in ids) Push(id);
+    }
+
+    static void Push(string id)
+    {
+        WidgetState? w;
+        LocationFix? fix;
+        lock (Gate)
+        {
+            if (!Widgets.TryGetValue(id, out w)) return;
+            fix = _fix;
+        }
+        try
+        {
+            var settings = Store.Load();
+            string template, data;
+            if (w.Customizing)
+            {
+                template = CustomizeForm.Template();
+                data = CustomizeForm.BuildData(settings);
+            }
+            else if (fix is null)
+            {
+                template = CardTemplates.Get(CoreSize.Medium, hasLocation: false);
+                data = CardData.BuildNoLocation();
+            }
+            else
+            {
+                var size = Map(w.Size);
+                template = CardTemplates.Get(size, hasLocation: true);
+                data = CardData.Build(DateTime.Now, fix, TimeZoneInfo.Local, settings, size);
+            }
+            WidgetManager.GetDefault().UpdateWidget(new WidgetUpdateRequestOptions(id) { Template = template, Data = data });
+        }
+        catch (Exception e) { Log.Write($"Update {id} failed: {e.Message}"); }
+    }
+
+    static CoreSize Map(HostSize s) => s switch
+    {
+        HostSize.Small => CoreSize.Small,
+        HostSize.Large => CoreSize.Large,
+        _ => CoreSize.Medium,
+    };
+}

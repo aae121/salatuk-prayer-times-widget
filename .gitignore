@@ -482,3 +482,9 @@ $RECYCLE.BIN/
 *.swp
 
 certs/
+
+preview/node_modules/
+preview/package-lock.json
+preview/vendor.js
+dist/
+AppPackages/

@@ -1,6 +1,9 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/PrayerCore/PrayerCore.csproj" />
+    <Project Path="src/PrayerWidget/PrayerWidget.csproj">
+      <Platform Project="x64" />
+    </Project>
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PrayerCore.Tests/PrayerCore.Tests.csproj" />

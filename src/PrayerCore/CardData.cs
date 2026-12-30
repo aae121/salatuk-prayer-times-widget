@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 
@@ -7,7 +7,7 @@ namespace PrayerCore;
 public enum WidgetSize { Small, Medium, Large }
 
 public record WidgetSettings(
-    Method Method = Method.Egyptian,
+    Method Method = Method.Auto,
     AsrMethod Asr = AsrMethod.Standard,
     bool Use24h = false,
     double? ManualLat = null,
@@ -48,23 +48,44 @@ public static class CardData
         var today = PrayerCalculator.Compute(date, fix.Lat, fix.Lon, tz, s.Method, s.Asr);
         var tomorrow = PrayerCalculator.Compute(date.AddDays(1), fix.Lat, fix.Lon, tz, s.Method, s.Asr);
 
-        var list = new (string Name, DateTime Time, bool CanBeNext)[]
+        // Before Fajr we are still in the night that began yesterday evening.
+        var (midnight, lastThird) = nowLocal < today.Fajr
+            ? PrayerCalculator.Night(PrayerCalculator.Compute(date.AddDays(-1), fix.Lat, fix.Lon, tz, s.Method, s.Asr), today)
+            : PrayerCalculator.Night(today, tomorrow);
+
+        var list = new (string Name, string Icon, DateTime Time, bool CanBeNext)[]
         {
-            ("Fajr", today.Fajr, true), ("Sunrise", today.Sunrise, false), ("Dhuhr", today.Dhuhr, true),
-            ("Asr", today.Asr, true), ("Maghrib", today.Maghrib, true), ("Isha", today.Isha, true),
+            ("Fajr", "fajr", today.Fajr, true), ("Sunrise", "sunrise", today.Sunrise, false), ("Dhuhr", "dhuhr", today.Dhuhr, true),
+            ("Asr", "asr", today.Asr, true), ("Maghrib", "maghrib", today.Maghrib, true), ("Isha", "isha", today.Isha, true),
+        };
+        var night = new (string Name, string Icon, DateTime Time)[]
+        {
+            ("Midnight", "midnight", midnight), ("Last third", "lastthird", lastThird),
         };
 
         int nextIdx = Array.FindIndex(list, p => p.CanBeNext && p.Time > nowLocal);
-        var (nextName, nextTime) = nextIdx >= 0 ? (list[nextIdx].Name, list[nextIdx].Time) : ("Fajr", tomorrow.Fajr);
+        var upcoming = list.Where(p => p.CanBeNext && p.Time > nowLocal).Select(p => (p.Name, p.Time))
+            .Concat([("Fajr", tomorrow.Fajr), ("Dhuhr", tomorrow.Dhuhr)]).ToList();
+        var (nextName, nextTime) = upcoming[0];
+        var (afterName, afterTime) = upcoming[1];
 
         var data = new Dictionary<string, object?>
         {
             ["city"] = fix.DisplayName,
             ["gregorian"] = nowLocal.ToString("dddd, d MMMM yyyy", Inv),
+            ["shortDate"] = nowLocal.ToString("ddd d MMM", Inv),
             ["hijri"] = HijriDate(nowLocal),
-            ["method"] = CalculationMethods.DisplayName(s.Method),
-            ["prayers"] = list.Select((p, i) => new { name = p.Name, time = Format(p.Time, s.Use24h), isNext = i == nextIdx }).ToArray(),
-            ["next"] = new { name = nextName, time = Format(nextTime, s.Use24h), countdown = Countdown(nextTime - nowLocal) },
+            ["method"] = s.Method == Method.Auto
+                ? $"Automatic · {CalculationMethods.DisplayName(CalculationMethods.ForTimeZone(tz))}"
+                : CalculationMethods.DisplayName(s.Method),
+            ["prayers"] = list.Select((p, i) => new
+            {
+                name = p.Name, icon = p.Icon, time = Format(p.Time, s.Use24h),
+                isNext = i == nextIdx, isPast = p.Time <= nowLocal,
+            }).ToArray(),
+            ["night"] = night.Select(n => new { name = n.Name, icon = n.Icon, time = Format(n.Time, s.Use24h), isPast = n.Time <= nowLocal }).ToArray(),
+            ["next"] = new { name = nextName, icon = nextName.ToLowerInvariant(), time = Format(nextTime, s.Use24h), countdown = Countdown(nextTime - nowLocal) },
+            ["after"] = new { name = afterName, time = Format(afterTime, s.Use24h) },
         };
         if (size == WidgetSize.Large) data["tomorrowFajr"] = Format(tomorrow.Fajr, s.Use24h);
 
