@@ -126,7 +126,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
                 var r = CustomizeSession.OnSizeChanged(w.Pinned, w.SessionFrom, Map(ctx.Size), ctx.IsActive);
                 (w.Size, w.Pinned, w.SessionFrom, change) = (ctx.Size, r.Pinned, r.SessionFrom, r.Change);
                 if (change == SessionChange.Started) { w.Form = new(CustomizePage.Settings); w.FormTouched = DateTime.Now; }
-                else if (change == SessionChange.Ended) w.Form = new();
+                else if (change == SessionChange.Ended) w.Form = CustomizeSession.AfterDialog(w.Form);
             }
         }
         if (change != SessionChange.None) Log.Write($"Customize dialog {change} for {ctx.Id}");
@@ -163,7 +163,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
                 w.Active = false;
                 if (CustomizeSession.EndsOnHide(w.SessionFrom))
                 {
-                    (w.SessionFrom, w.Form) = (null, new());
+                    (w.SessionFrom, w.Form) = (null, CustomizeSession.AfterDialog(w.Form));
                     w.LastPushed = null; // the card goes back when the board shows it
                     Log.Write($"Customize dialog Ended (Large) for {widgetId}");
                 }

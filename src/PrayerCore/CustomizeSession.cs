@@ -38,4 +38,11 @@ public static class CustomizeSession
 
     /// <summary>The Large dialog closes by hiding the widget; smaller sizes' dialogs end when the size changes back.</summary>
     public static bool EndsOnHide(WidgetSize? sessionFrom) => sessionFrom == WidgetSize.Large;
+
+    /// <summary>
+    /// What the widget shows once the dialog has closed. The host closes it as soon as a button in it is pressed,
+    /// so a page reached from it (Location, search results) stays to be finished on the widget; closing it on the
+    /// first page without doing anything goes back to the prayers.
+    /// </summary>
+    public static FormState AfterDialog(FormState form) => form.Page == CustomizePage.Settings ? new() : form;
 }

@@ -58,11 +58,11 @@
         },
         {
           "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
-          "items": [ { "type": "TextBlock", "text": "${name}", "isSubtle": "${isPast}", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ]
+          "items": [ { "type": "TextBlock", "$when": "${isNext}", "text": "${name}", "weight": "Bolder", "color": "Accent" }, { "type": "TextBlock", "$when": "${isPast}", "text": "${name}", "isSubtle": true }, { "type": "TextBlock", "$when": "${isLater}", "text": "${name}" } ]
         },
         {
           "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
-          "items": [ { "type": "TextBlock", "text": "${time}", "isSubtle": "${isPast}", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ]
+          "items": [ { "type": "TextBlock", "$when": "${isNext}", "text": "${time}", "weight": "Bolder", "color": "Accent" }, { "type": "TextBlock", "$when": "${isPast}", "text": "${time}", "isSubtle": true }, { "type": "TextBlock", "$when": "${isLater}", "text": "${time}" } ]
         }
       ]
     },

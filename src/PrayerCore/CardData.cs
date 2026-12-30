@@ -95,7 +95,7 @@ public static class CardData
             ["prayers"] = list.Select((p, i) => new
             {
                 name = p.Name, icon = p.Icon, time = Format(p.Time, s.Use24h),
-                isNext = i == nextIdx, isPast = p.Time <= nowLocal,
+                isNext = i == nextIdx, isPast = i != nextIdx && p.Time <= nowLocal, isLater = i != nextIdx && p.Time > nowLocal,
                 iconLight = Icons.DataUri(p.Icon, i == nextIdx, true), iconDark = Icons.DataUri(p.Icon, i == nextIdx, false),
             }).ToArray(),
             ["night"] = night.Select(n => new

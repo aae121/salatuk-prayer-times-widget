@@ -85,4 +85,22 @@ public class CustomizeSessionTests
         Assert.False(CustomizeSession.EndsOnHide(sessionFrom: WidgetSize.Medium)); // ends when the size changes back
         Assert.False(CustomizeSession.EndsOnHide(sessionFrom: null));
     }
-}
+
+    // The host closes its Customize dialog as soon as a button in it is pressed (provider.log 23:40:23: openLocation,
+    // then Deactivate in the same second). A page reached from the dialog must stay on the widget to be finished there.
+    [Fact]
+    public void Closing_the_dialog_on_the_first_page_goes_back_to_the_prayers() =>
+        Assert.Equal(new FormState(), CustomizeSession.AfterDialog(new FormState(CustomizePage.Settings)));
+
+    [Theory]
+    [InlineData(CustomizePage.Location, null)]
+    [InlineData(CustomizePage.Results, "cairo")]
+    public void A_page_reached_from_the_dialog_stays_after_it_closes(CustomizePage page, string? query)
+    {
+        var form = new FormState(page, query);
+        Assert.Equal(form, CustomizeSession.AfterDialog(form));
+    }
+
+    [Fact]
+    public void The_prayers_stay_the_prayers() =>
+        Assert.Equal(new FormState(), CustomizeSession.AfterDialog(new FormState()));}

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using PrayerCore;
 
@@ -24,4 +25,25 @@ public class CardThemeTests
         Assert.DoesNotMatch(new Regex("\"style\"\\s*:\\s*\"(accent|emphasis|good|attention|warning)\""), template);
         Assert.DoesNotContain("backgroundImage", template);
     }
-}
+
+    // The Widgets host ignored ${if(isNext, 'Accent', ...)}: the next prayer was not highlighted on the real widget.
+    // Rows choose their look with $when (which the host handles, as the light/dark icons prove) and fixed values.
+    [Theory]
+    [InlineData(WidgetSize.Medium)]
+    [InlineData(WidgetSize.Large)]
+    public void Rows_are_styled_without_expressions_the_host_ignores(WidgetSize size)
+    {
+        var t = CardTemplates.Get(size, hasLocation: true);
+        Assert.DoesNotContain("if(", t);
+        Assert.DoesNotContain("\"isSubtle\": \"$", t);
+        foreach (var flag in new[] { "${isNext}", "${isPast}", "${isLater}" }) Assert.Contains($"\"$when\": \"{flag}\"", t);
+    }
+
+    [Fact]
+    public void Each_prayer_is_exactly_one_of_next_past_or_later()
+    {
+        var tz = TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
+        var d = JsonDocument.Parse(CardData.Build(new DateTime(2027, 1, 15, 13, 45, 0), new LocationFix(30.0444, 31.2357, "Cairo"), tz, new WidgetSettings(), WidgetSize.Medium)).RootElement;
+        foreach (var p in d.GetProperty("prayers").EnumerateArray())
+            Assert.Equal(1, new[] { "isNext", "isPast", "isLater" }.Count(k => p.GetProperty(k).GetBoolean()));
+    }}
