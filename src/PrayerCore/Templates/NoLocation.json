@@ -1,0 +1,18 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.6",
+  "verticalContentAlignment": "Center",
+  "body": [
+    { "type": "TextBlock", "text": "${message}", "wrap": true, "horizontalAlignment": "Center" },
+    {
+      "type": "ActionSet",
+      "horizontalAlignment": "Center",
+      "actions": [
+        { "type": "Action.Execute", "title": "Open location settings", "verb": "openLocationSettings" },
+        { "type": "Action.Execute", "title": "Try again", "verb": "refresh" }
+      ]
+    },
+    { "type": "TextBlock", "text": "Or set a city in the widget's Customize menu.", "size": "Small", "isSubtle": true, "wrap": true, "horizontalAlignment": "Center" }
+  ]
+}

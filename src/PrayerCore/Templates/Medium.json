@@ -1,0 +1,39 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.6",
+  "body": [
+    {
+      "type": "Container",
+      "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "Refresh location" },
+      "items": [
+        { "type": "TextBlock", "text": "${city}", "weight": "Bolder", "size": "Medium", "wrap": false },
+        { "type": "TextBlock", "text": "${hijri}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": false },
+        { "type": "TextBlock", "text": "${gregorian}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": false }
+      ]
+    },
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "spacing": "Small",
+      "items": [
+        {
+          "type": "ColumnSet",
+          "columns": [
+            { "type": "Column", "width": "stretch", "items": [ { "type": "TextBlock", "text": "${next.name}", "weight": "Bolder", "color": "Accent" } ] },
+            { "type": "Column", "width": "auto", "items": [ { "type": "TextBlock", "text": "${next.countdown}", "weight": "Bolder", "color": "Accent" } ] }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ColumnSet",
+      "$data": "${prayers}",
+      "spacing": "Small",
+      "columns": [
+        { "type": "Column", "width": "stretch", "items": [ { "type": "TextBlock", "text": "${name}", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ] },
+        { "type": "Column", "width": "auto", "items": [ { "type": "TextBlock", "text": "${time}", "weight": "${if(isNext, 'Bolder', 'Default')}", "color": "${if(isNext, 'Accent', 'Default')}" } ] }
+      ]
+    }
+  ]
+}
