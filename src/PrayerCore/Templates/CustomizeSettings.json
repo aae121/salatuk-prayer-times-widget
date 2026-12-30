@@ -78,13 +78,6 @@
           ]
         },
         {
-          "type": "ColumnSet", "$when": "${notificationsOff}", "spacing": "Small",
-          "columns": [
-            { "type": "Column", "width": "stretch", "verticalContentAlignment": "Center", "items": [ { "type": "TextBlock", "text": "${t.notificationsOff}", "wrap": true, "size": "Small", "color": "Warning" } ] },
-            { "type": "Column", "width": "auto", "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "${t.openNotificationSettings}", "verb": "openNotificationSettings", "associatedInputs": "none" } ] } ] }
-          ]
-        },
-        {
           "type": "ColumnSet",
           "columns": [
             {
@@ -111,7 +104,7 @@
           "type": "ColumnSet", "spacing": "Small",
           "columns": [
             { "type": "Column", "width": "stretch", "items": [ { "type": "Input.Toggle", "id": "use24h", "title": "${t.hour24}", "value": "${use24h}", "valueOn": "true", "valueOff": "false" } ] },
-            { "type": "Column", "width": "stretch", "items": [ { "type": "Input.Toggle", "id": "alertAtTime", "title": "${t.alertAtTime}", "value": "${alertAtTime}", "valueOn": "true", "valueOff": "false" } ] }
+            { "type": "Column", "width": "auto", "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "${t.notifications}", "verb": "openNotifications" } ] } ] }
           ]
         }
       ]

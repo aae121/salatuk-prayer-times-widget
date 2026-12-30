@@ -17,7 +17,16 @@ public record WidgetSettings(
     UiLanguage Language = UiLanguage.Auto,
     bool UseAccent = true,
     int AlertMinutes = 20,
-    bool AlertAtTime = true);
+    string BeforeModes = AlertModes.Default,
+    string AtTimeModes = AlertModes.Default)
+{
+    /// <summary>Whether a prayer (or the last third) is notified before its time or at it: on, silent or off.</summary>
+    public AlertMode AlertFor(AlertSlot slot, bool before) => AlertModes.Get(before ? BeforeModes : AtTimeModes, slot);
+
+    public WidgetSettings WithAlert(AlertSlot slot, bool before, AlertMode mode) => before
+        ? this with { BeforeModes = AlertModes.Set(BeforeModes, slot, mode) }
+        : this with { AtTimeModes = AlertModes.Set(AtTimeModes, slot, mode) };
+}
 
 public record LocationFix(double Lat, double Lon, string DisplayName);
 

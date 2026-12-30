@@ -299,7 +299,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
             if (w.Form.Page is CustomizePage page)
             {
                 template = CustomizeForm.Template(page, rtl);
-                data = CustomizeForm.BuildData(settings, page == CustomizePage.Results ? w.Form.Query : null, windows, page == CustomizePage.Settings && AlertScheduler.NotificationsOff);
+                data = CustomizeForm.BuildData(settings, page == CustomizePage.Results ? w.Form.Query : null, windows, page == CustomizePage.Notifications && AlertScheduler.NotificationsOff);
             }
             else if (fix is null)
             {

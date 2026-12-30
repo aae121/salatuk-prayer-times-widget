@@ -1,0 +1,48 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.6",
+  "body": [
+    { "type": "Container", "rtl": false, "items": [
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
+          "items": [ { "type": "TextBlock", "text": "${t.notifications}", "weight": "Bolder", "size": "Medium", "wrap": false } ]
+        },
+        {
+          "type": "Column", "width": "auto",
+          "items": [ { "type": "ActionSet", "actions": [
+            { "type": "Action.Execute", "title": "${t.save}", "verb": "saveNotifications", "style": "positive" },
+            { "type": "Action.Execute", "title": "${t.back}", "verb": "openSettings", "associatedInputs": "none" }
+          ] } ]
+        }
+      ]
+    },
+    {
+      "type": "ColumnSet", "$when": "${notificationsOff}", "spacing": "Small",
+      "columns": [
+        { "type": "Column", "width": "stretch", "verticalContentAlignment": "Center", "items": [ { "type": "TextBlock", "text": "${t.notificationsOff}", "wrap": true, "size": "Small", "color": "Warning" } ] },
+        { "type": "Column", "width": "auto", "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "${t.openNotificationSettings}", "verb": "openNotificationSettings", "associatedInputs": "none" } ] } ] }
+      ]
+    },
+    {
+      "type": "ColumnSet", "spacing": "Small",
+      "columns": [
+        { "type": "Column", "width": 30, "items": [ { "type": "TextBlock", "text": " ", "size": "Small" } ] },
+        { "type": "Column", "width": 35, "items": [ { "type": "TextBlock", "text": "${t.alertBeforeShort}", "size": "Small", "isSubtle": true } ] },
+        { "type": "Column", "width": 35, "items": [ { "type": "TextBlock", "text": "${t.alertAtShort}", "size": "Small", "isSubtle": true } ] }
+      ]
+    },
+    {
+      "type": "ColumnSet", "$data": "${alertRows}", "spacing": "Small",
+      "columns": [
+        { "type": "Column", "width": 30, "verticalContentAlignment": "Center", "items": [ { "type": "TextBlock", "text": "${name}", "wrap": false } ] },
+        { "type": "Column", "width": 35, "items": [ { "type": "Input.ChoiceSet", "id": "${beforeId}", "style": "compact", "value": "${before}", "choices": [ { "$data": "${choices}", "title": "${title}", "value": "${value}" } ] } ] },
+        { "type": "Column", "width": 35, "items": [ { "type": "Input.ChoiceSet", "id": "${atId}", "style": "compact", "value": "${at}", "choices": [ { "$data": "${choices}", "title": "${title}", "value": "${value}" } ] } ] }
+      ]
+    }
+    ] }
+  ]
+}

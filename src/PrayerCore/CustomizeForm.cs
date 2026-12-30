@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace PrayerCore;
 
 /// <summary>The settings pages shown inside the card; each is short enough for a medium widget.</summary>
-public enum CustomizePage { Settings, Location, Results }
+public enum CustomizePage { Settings, Location, Results, Notifications }
 
 /// <summary>Which settings page a widget shows (null = the prayer card) and the last city search.</summary>
 public record FormState(CustomizePage? Page = null, string? Query = null);
@@ -32,6 +32,13 @@ public static class CustomizeForm
                 return state.Page == CustomizePage.Settings
                     ? (Parse(data, s), new(CustomizePage.Location), true)
                     : (s, new(CustomizePage.Location, state.Query), false);
+            case "openNotifications":
+                // From the Settings page its choices are kept on the way, as for the location.
+                return state.Page == CustomizePage.Settings
+                    ? (Parse(data, s), new(CustomizePage.Notifications), true)
+                    : (s, new(CustomizePage.Notifications), false);
+            case "saveNotifications":
+                return (ParseNotifications(data, s), new(CustomizePage.Settings), true);
             case "saveSettings":
                 return (Parse(data, s), new(), true);
             case "cancelCustomize":
@@ -69,7 +76,7 @@ public static class CustomizeForm
             location = s.ManualLat is not null && s.ManualLon is not null ? "city" : "device",
             locations = LocationChoices(s, tx),
             alertMinutes = s.AlertMinutes.ToString(CultureInfo.InvariantCulture),
-            alertAtTime = s.AlertAtTime ? "true" : "false",
+            alertRows = AlertRows(s, tx),
             notificationsOff,
             alertChoices = AlertPlanner.LeadChoices.Select(n => new { title = n == 0 ? tx["alertOff"] : tx.Minutes(n), value = n.ToString(CultureInfo.InvariantCulture) }).ToArray(),
             colour = s.UseAccent ? "Accent" : "Neutral",
@@ -116,6 +123,40 @@ public static class CustomizeForm
         }
         catch (JsonException) { return null; }
     }
+    /// <summary>One row per prayer and the last third, each carrying its own input ids and choices (no $root on the host).</summary>
+    static object[] AlertRows(WidgetSettings s, Texts tx)
+    {
+        string[] names = [tx.Prayers[0], tx.Prayers[2], tx.Prayers[3], tx.Prayers[4], tx.Prayers[5], tx.LastThird];
+        var choices = new[] { (AlertMode.On, "alertOn"), (AlertMode.Silent, "alertSilent"), (AlertMode.Off, "alertOff") }
+            .Select(c => new { title = tx[c.Item2], value = c.Item1.ToString() }).ToArray();
+        return Enum.GetValues<AlertSlot>().Select(slot => (object)new
+        {
+            name = names[(int)slot],
+            beforeId = $"before_{(int)slot}",
+            atId = $"at_{(int)slot}",
+            before = s.AlertFor(slot, before: true).ToString(),
+            at = s.AlertFor(slot, before: false).ToString(),
+            choices,
+        }).ToArray();
+    }
+
+    /// <summary>Reads the Notifications page: before_N and at_N are On, Silent or Off for <see cref="AlertSlot"/> N.</summary>
+    public static WidgetSettings ParseNotifications(string json, WidgetSettings current)
+    {
+        JsonElement root;
+        try { root = JsonDocument.Parse(json).RootElement; }
+        catch (JsonException) { return current; }
+        if (root.ValueKind != JsonValueKind.Object) return current;
+
+        var s = current;
+        foreach (var slot in Enum.GetValues<AlertSlot>())
+        {
+            if (Str(root, $"before_{(int)slot}") is { } b && Enum.TryParse<AlertMode>(b, out var bm) && Enum.IsDefined(bm)) s = s.WithAlert(slot, before: true, bm);
+            if (Str(root, $"at_{(int)slot}") is { } a && Enum.TryParse<AlertMode>(a, out var am) && Enum.IsDefined(am)) s = s.WithAlert(slot, before: false, am);
+        }
+        return s;
+    }
+
     /// <summary>Applies submitted Action.Execute input data to the current settings. Bad values keep the current setting.</summary>
     public static WidgetSettings Parse(string json, WidgetSettings current)
     {
@@ -130,7 +171,6 @@ public static class CustomizeForm
         if (Str(root, "use24h") is { } u && bool.TryParse(u, out var use24h)) s = s with { Use24h = use24h };
         if (Str(root, "language") is { } l && Enum.TryParse<UiLanguage>(l, out var language) && Enum.IsDefined(language)) s = s with { Language = language };
         if (Str(root, "alertMinutes") is { } am && int.TryParse(am, NumberStyles.Integer, CultureInfo.InvariantCulture, out var minutes) && AlertPlanner.LeadChoices.Contains(minutes)) s = s with { AlertMinutes = minutes };
-        if (Str(root, "alertAtTime") is { } at && bool.TryParse(at, out var atTime)) s = s with { AlertAtTime = atTime };
         if (Str(root, "colour") is "Accent" or "Neutral") s = s with { UseAccent = Str(root, "colour") == "Accent" };
         if (Str(root, "location") == "device") s = s with { ManualLat = null, ManualLon = null, ManualName = null, ManualTimeZoneId = null };
 

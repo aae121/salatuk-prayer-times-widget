@@ -126,7 +126,7 @@ Open them from the widget's **⋯ → Customize** menu, or by tapping the method
 
 ### Notifications
 
-A Windows notification 20 minutes before each prayer ("Asr in 20 minutes"), and another when the time begins ("It's time for Asr"). Both can be changed in Customize. They are scheduled with Windows a few days ahead, so they arrive even when the Widgets board is closed, follow Do Not Disturb, and open the board when selected. Sunrise has none, as it is not a prayer. If Windows has notifications turned off, Customize says so and links to the setting.
+A Windows notification 20 minutes before each prayer ("Asr in 20 minutes"), and another when the time begins ("It's time for Asr"). The lead time (5 to 30 minutes, or off) is in Customize, and the **Notifications** page there sets each prayer separately: the reminder and the at-time alert can each be **On**, **Silent** (shown without a sound) or **Off**. The last third of the night can be notified too; it is off by default because it falls in the middle of the night. Notifications are scheduled with Windows a few days ahead, so they arrive even when the Widgets board is closed, follow Do Not Disturb, and open the board when selected. Sunrise has none, as it is not a prayer. If Windows has notifications turned off, the Notifications page says so and links to the setting.
 
 </details>
 
@@ -142,7 +142,7 @@ A Windows notification 20 minutes before each prayer ("Asr in 20 minutes"), and 
 | Language | Automatic (Windows language), English or العربية |
 | Colour | Windows accent or Neutral |
 | Notify before prayer | Off, 5, 10, 15, 20 (default) or 30 minutes |
-| At prayer time | A notification when the prayer time begins (on by default) |
+| Notifications | For each of Fajr, Dhuhr, Asr, Maghrib, Isha and the last third: the reminder before it and the alert at its time, each On, Silent or Off |
 
 </details>
 

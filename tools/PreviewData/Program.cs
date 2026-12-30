@@ -13,6 +13,8 @@ foreach (var size in Enum.GetValues<WidgetSize>())
     cards[size.ToString().ToLowerInvariant()] = new { template = JsonDocument.Parse(CardTemplates.Get(size, true)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, s, size)).RootElement };
 cards["nolocation"] = new { template = JsonDocument.Parse(CardTemplates.Get(WidgetSize.Medium, false)).RootElement, data = JsonDocument.Parse(CardData.BuildNoLocation()).RootElement };
 cards["settings"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Settings)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s)).RootElement };
+cards["notifications"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Notifications)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s.WithAlert(AlertSlot.Isha, before: false, AlertMode.Silent).WithAlert(AlertSlot.LastThird, before: false, AlertMode.On))).RootElement };
+cards["notifications-off"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Notifications)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s, notificationsOff: true)).RootElement };
 cards["location"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Location)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s)).RootElement };
 cards["results"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Results)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s, "alex")).RootElement };
 cards["noresults"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Results)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s, "zzqxv")).RootElement };
@@ -20,6 +22,7 @@ var ar = s with { Language = UiLanguage.Arabic };
 foreach (var size in new[] { WidgetSize.Small, WidgetSize.Medium, WidgetSize.Large })
     cards["ar-" + size.ToString().ToLowerInvariant()] = new { template = JsonDocument.Parse(CardTemplates.Get(size, true, rtl: true)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, ar, size)).RootElement };
 cards["ar-settings"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Settings, rtl: true)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(ar)).RootElement };
+cards["ar-notifications"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Notifications, rtl: true)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(ar)).RootElement };
 cards["ar-results"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Results, rtl: true)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(ar, "القاهرة")).RootElement };
 // Medium cards in other Windows accent colours, and with the Neutral colour setting (for the README).
 foreach (var (key, light, dark) in new[] { ("green", "#0F7B0F", "#6CCB5F"), ("orange", "#BC4B09", "#FF9F5A"), ("purple", "#6B47B8", "#C5A8FF"), ("rose", "#B8245C", "#FF8DB4") })
