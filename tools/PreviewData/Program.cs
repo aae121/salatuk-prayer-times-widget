@@ -14,6 +14,8 @@ foreach (var size in Enum.GetValues<WidgetSize>())
 cards["nolocation"] = new { template = JsonDocument.Parse(CardTemplates.Get(WidgetSize.Medium, false)).RootElement, data = JsonDocument.Parse(CardData.BuildNoLocation()).RootElement };
 cards["settings"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Settings)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s)).RootElement };
 cards["location"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Location)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s)).RootElement };
+cards["results"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Results)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s, "alex")).RootElement };
+cards["noresults"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Results)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s, "zzqxv")).RootElement };
 
 Directory.CreateDirectory(outDir);
 File.WriteAllText(Path.Combine(outDir, "cards.js"), "window.CARDS = " + JsonSerializer.Serialize(cards) + ";");

@@ -90,14 +90,9 @@ public class ReviewFixTests
     }
 
     [Fact]
-    public void Customize_form_offers_and_parses_time_zone()
+    public void Customize_parses_time_zone()
     {
-        var d = JsonDocument.Parse(CustomizeForm.BuildData(new WidgetSettings())).RootElement;
-        var zones = d.GetProperty("timeZones").EnumerateArray().ToList();
-        Assert.Equal("", zones[0].GetProperty("value").GetString());
-        Assert.Contains(zones, z => z.GetProperty("value").GetString() == "Arab Standard Time");
-        Assert.Equal("", d.GetProperty("manualTz").GetString());
-
+        // The zone itself now comes from the picked city (see SettingsPagesTests); parsing still validates it.
         var s = CustomizeForm.Parse("""{"manualName":"Makkah","manualLat":"21.4225","manualLon":"39.8262","manualTz":"Arab Standard Time"}""", new WidgetSettings());
         Assert.Equal("Arab Standard Time", s.ManualTimeZoneId);
 
@@ -106,6 +101,17 @@ public class ReviewFixTests
 
         var bad = CustomizeForm.Parse("""{"manualLat":"21.4","manualLon":"39.8","manualTz":"Nope"}""", new WidgetSettings());
         Assert.Null(bad.ManualTimeZoneId);
+    }
+
+    // The card updates just after each minute starts, so "Next" switches on time.
+    [Theory]
+    [InlineData(30, 250, 30250)]
+    [InlineData(59, 900, 600)]
+    [InlineData(0, 500, 60000)]
+    public void Timer_fires_half_a_second_into_the_next_minute(int second, int ms, int expectedMs)
+    {
+        var now = new DateTime(2027, 1, 15, 12, 0, second, ms);
+        Assert.Equal(TimeSpan.FromMilliseconds(expectedMs), RefreshPolicy.UntilNextMinute(now));
     }
 
     // Re-graded minor 9: no location lookups while the panel is closed.

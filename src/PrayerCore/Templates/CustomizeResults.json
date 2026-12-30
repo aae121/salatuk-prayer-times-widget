@@ -1,0 +1,38 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.6",
+  "body": [
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
+          "items": [ { "type": "TextBlock", "text": "Pick a city", "weight": "Bolder", "size": "Medium", "wrap": false } ]
+        },
+        {
+          "type": "Column", "width": "auto",
+          "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "Back", "verb": "openLocation", "associatedInputs": "none" } ] } ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "$data": "${results}",
+      "separator": true,
+      "spacing": "Small",
+      "selectAction": { "type": "Action.Execute", "verb": "pickCity", "data": { "city": "${id}" }, "tooltip": "Use ${name}", "associatedInputs": "none" },
+      "items": [
+        { "type": "TextBlock", "text": "${name}", "weight": "Bolder", "wrap": false },
+        { "type": "TextBlock", "text": "${detail}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": false }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "$when": "${!hasResults}",
+      "text": "No cities match \u201c${query}\u201d. Check the spelling, or try a nearby bigger city.",
+      "wrap": true,
+      "spacing": "Medium"
+    }
+  ]
+}

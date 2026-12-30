@@ -24,7 +24,8 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
         public string Id = id;
         public HostSize Size = size;
         public bool Active = active;
-        public CustomizePage? Page; // a settings page is showing instead of the prayer card
+        public FormState Form = new();   // a settings page is showing when Form.Page is set
+        public DateTime FormTouched;     // last settings action, for the 5-minute way back
         public string? LastPushed;
     }
 
@@ -55,7 +56,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
                 }
             }
             catch (Exception e) { Log.Write($"Recover failed: {e.Message}"); }
-            _timer = new Timer(_ => Tick(), null, TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(60));
+            _timer = new Timer(_ => Tick(), null, RefreshPolicy.UntilNextMinute(DateTime.Now), Timeout.InfiniteTimeSpan);
         }
         _ = RefreshLocationAsync(force: true);
     }
@@ -92,16 +93,17 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
                 _ = Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
                 break;
             default:
-                CustomizePage? current;
-                lock (Gate) current = Widgets.TryGetValue(id, out var w) ? w.Page : null;
-                var (page, save) = CustomizeForm.Next(current, args.Verb);
-                if (save)
+                FormState current;
+                lock (Gate) current = Widgets.TryGetValue(id, out var w) ? w.Form : new();
+                var (settings, form, saved) = CustomizeForm.Apply(Store.Load(), current, args.Verb, args.Data);
+                if (saved)
                 {
-                    try { Store.Save(CustomizeForm.Parse(args.Data ?? "{}", Store.Load())); }
+                    try { Store.Save(settings); }
                     catch (Exception e) { Log.Write($"Save failed: {e.Message}"); }
                 }
-                SetPage(id, page);
-                if (save) _ = RefreshLocationAsync(force: true);
+                Log.Write($"Form {current.Page?.ToString() ?? "card"} -> {form.Page?.ToString() ?? "card"} saved={saved}");
+                SetForm(id, form);
+                if (saved) _ = RefreshLocationAsync(force: true);
                 break;
         }
     }
@@ -142,22 +144,43 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
     public void OnCustomizationRequested(WidgetCustomizationRequestedArgs args)
     {
         Log.Write($"CustomizationRequested {args.WidgetContext.Id} size={args.WidgetContext.Size} known={Widgets.ContainsKey(args.WidgetContext.Id)}");
-        SetPage(args.WidgetContext.Id, CustomizePage.Settings);
+        SetForm(args.WidgetContext.Id, new FormState(CustomizePage.Settings));
     }
 
-    static void SetPage(string id, CustomizePage? page)
+    static void SetForm(string id, FormState form)
     {
         lock (Gate)
         {
-            if (Widgets.TryGetValue(id, out var w)) w.Page = page;
+            if (Widgets.TryGetValue(id, out var w))
+            {
+                w.Form = form;
+                w.FormTouched = DateTime.Now;
+            }
         }
         Push(id);
     }
 
+    // Runs just after each minute starts (re-armed every time, so it never drifts off the minute).
     static void Tick()
     {
+        try { TickCore(); }
+        catch (Exception e) { Log.Write($"Tick failed: {e.Message}"); }
+        finally { _timer?.Change(RefreshPolicy.UntilNextMinute(DateTime.Now), Timeout.InfiniteTimeSpan); }
+    }
+
+    static void TickCore()
+    {
         List<string> active;
-        lock (Gate) active = Widgets.Values.Where(w => w.Active).Select(w => w.Id).ToList();
+        lock (Gate)
+        {
+            // A settings page left alone goes back to the prayer times, so nobody gets stuck in it.
+            foreach (var w in Widgets.Values.Where(w => w.Form.Page is not null && RefreshPolicy.SettingsExpired(w.FormTouched, DateTime.Now)))
+            {
+                w.Form = new();
+                if (!w.Active) w.LastPushed = null; // pushed again when shown
+            }
+            active = Widgets.Values.Where(w => w.Active).Select(w => w.Id).ToList();
+        }
         foreach (var id in active) Push(id);
         // Location is looked up only while a widget is on screen; the refresh pushes again when done.
         if (RefreshPolicy.LocationRefreshDue(active.Count > 0, _fixTime, DateTime.Now)) _ = RefreshLocationAsync(force: false);
@@ -205,10 +228,10 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
         {
             var settings = Store.Load();
             string template, data;
-            if (w.Page is CustomizePage page)
+            if (w.Form.Page is CustomizePage page)
             {
                 template = CustomizeForm.Template(page);
-                data = CustomizeForm.BuildData(settings);
+                data = CustomizeForm.BuildData(settings, page == CustomizePage.Results ? w.Form.Query : null);
             }
             else if (fix is null)
             {
@@ -223,7 +246,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
                 data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size);
             }
             WidgetManager.GetDefault().UpdateWidget(new WidgetUpdateRequestOptions(id) { Template = template, Data = data });
-            string kind = w.Page is CustomizePage shown ? shown.ToString() : fix is null ? "NoLocation" : Map(w.Size).ToString();
+            string kind = w.Form.Page is CustomizePage shown ? shown.ToString() : fix is null ? "NoLocation" : Map(w.Size).ToString();
             if (kind != w.LastPushed) { w.LastPushed = kind; Log.Write($"Pushed {kind} to {id}"); }
         }
         catch (Exception e) { Log.Write($"Update {id} failed: {e.Message}"); }

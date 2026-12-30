@@ -5,6 +5,15 @@
   "body": [
     { "type": "TextBlock", "text": "Settings", "weight": "Bolder", "size": "Medium", "wrap": false },
     {
+      "type": "ActionSet",
+      "spacing": "Small",
+      "actions": [
+        { "type": "Action.Execute", "title": "Save", "verb": "saveSettings", "style": "positive" },
+        { "type": "Action.Execute", "title": "Location", "verb": "openLocation", "tooltip": "Set a city instead of following this device" },
+        { "type": "Action.Execute", "title": "Cancel", "verb": "cancelCustomize", "associatedInputs": "none" }
+      ]
+    },
+    {
       "type": "Input.ChoiceSet", "id": "method", "label": "Calculation method", "style": "compact", "value": "${method}",
       "choices": [ { "$data": "${methods}", "title": "${title}", "value": "${value}" } ]
     },
@@ -15,14 +24,6 @@
         { "title": "Hanafi", "value": "Hanafi" }
       ]
     },
-    { "type": "Input.Toggle", "id": "use24h", "title": "Use 24-hour time", "value": "${use24h}", "valueOn": "true", "valueOff": "false" },
-    {
-      "type": "ActionSet",
-      "actions": [
-        { "type": "Action.Execute", "title": "Save", "verb": "saveSettings", "style": "positive" },
-        { "type": "Action.Execute", "title": "Location", "verb": "openLocation", "tooltip": "Set a city instead of following this device" },
-        { "type": "Action.Execute", "title": "Cancel", "verb": "cancelCustomize", "associatedInputs": "none" }
-      ]
-    }
+    { "type": "Input.Toggle", "id": "use24h", "title": "Use 24-hour time", "value": "${use24h}", "valueOn": "true", "valueOff": "false" }
   ]
 }

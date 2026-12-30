@@ -3,41 +3,95 @@ using System.Text.Json;
 
 namespace PrayerCore;
 
-/// <summary>The two settings pages shown inside the card; each is short enough for a medium widget.</summary>
-public enum CustomizePage { Settings, Location }
+/// <summary>The settings pages shown inside the card; each is short enough for a medium widget.</summary>
+public enum CustomizePage { Settings, Location, Results }
+
+/// <summary>Which settings page a widget shows (null = the prayer card) and the last city search.</summary>
+public record FormState(CustomizePage? Page = null, string? Query = null);
 
 /// <summary>The widget's settings pages: templates, data, navigation, and parsing of the submitted inputs.</summary>
 public static class CustomizeForm
 {
+    public const int MaxResults = 4; // what fits a medium card
+
     public static string Template(CustomizePage page) => CardTemplates.Load($"Customize{page}");
 
     /// <summary>
-    /// Where a card action leads: the page to show next (null = the prayer card) and whether the submitted
-    /// inputs should be saved. Moving on to Location keeps the Settings page's choices; Back and Cancel discard.
+    /// Handles a button on a settings page: returns the settings (changed only when Saved), the page to show next,
+    /// and whether the settings must be written. Back, Cancel and unknown actions never save.
     /// </summary>
-    public static (CustomizePage? Page, bool Save) Next(CustomizePage? page, string verb) => verb switch
+    public static (WidgetSettings Settings, FormState State, bool Saved) Apply(WidgetSettings s, FormState state, string verb, string? data)
     {
-        "openSettings" => (CustomizePage.Settings, false),
-        "openLocation" => (CustomizePage.Location, true),
-        "saveSettings" => (null, true),
-        "cancelCustomize" => (null, false),
-        _ => (page, false),
+        data ??= "{}";
+        switch (verb)
+        {
+            case "openSettings":
+                return (s, new(CustomizePage.Settings), false);
+            case "openLocation":
+                // From the Settings page the method/Asr/clock choices are kept; from elsewhere there is nothing to save.
+                return state.Page == CustomizePage.Settings
+                    ? (Parse(data, s), new(CustomizePage.Location), true)
+                    : (s, new(CustomizePage.Location, state.Query), false);
+            case "saveSettings":
+                return (Parse(data, s), new(), true);
+            case "cancelCustomize":
+                return (s, new(), false);
+            case "searchCity":
+                var query = Field(data, "query")?.Trim();
+                return string.IsNullOrEmpty(query)
+                    ? (s, new(CustomizePage.Location, state.Query), false)
+                    : (s, new(CustomizePage.Results, query), false);
+            case "pickCity":
+                if (int.TryParse(Field(data, "city"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) && CityFinder.Get(id) is { } city)
+                    return (s with { ManualLat = city.Lat, ManualLon = city.Lon, ManualName = city.DisplayName, ManualTimeZoneId = ValidZone(city.TimeZone) }, new(), true);
+                return (s, state, false);
+            case "useDevice":
+                return (s with { ManualLat = null, ManualLon = null, ManualName = null, ManualTimeZoneId = null }, new(), true);
+            default:
+                return (s, state, false);
+        }
+    }
+
+    /// <summary>Card data for the settings pages; pass the search text to list matching cities.</summary>
+    public static string BuildData(WidgetSettings s, string? query = null)
+    {
+        var results = query is null ? [] : CityFinder.Search(query, MaxResults);
+        return JsonSerializer.Serialize(new
+        {
+            method = s.Method.ToString(),
+            asr = s.Asr.ToString(),
+            use24h = s.Use24h ? "true" : "false",
+            methods = Enum.GetValues<Method>().Select(m => new { title = CalculationMethods.DisplayName(m), value = m.ToString() }).ToArray(),
+            currentPlace = s.ManualLat is double lat && s.ManualLon is double lon
+                ? $"Set to {(string.IsNullOrWhiteSpace(s.ManualName) ? LocationResolver.NameFor(lat, lon) : s.ManualName)}"
+                : "Following this device",
+            query = query ?? "",
+            hasResults = results.Count > 0,
+            results = results.Select(c => new
+            {
+                id = c.Id.ToString(CultureInfo.InvariantCulture),
+                name = c.DisplayName,
+                detail = $"{c.TimeZone.Replace('_', ' ')} · {People(c.Population)}",
+            }).ToArray(),
+        });
+    }
+
+    static string People(long n) => n switch
+    {
+        >= 1_000_000 => (n / 1_000_000.0).ToString("0.#", CultureInfo.InvariantCulture) + "M people",
+        >= 1_000 => (n / 1_000).ToString(CultureInfo.InvariantCulture) + "k people",
+        _ => n.ToString(CultureInfo.InvariantCulture) + " people",
     };
 
-    public static string BuildData(WidgetSettings s) => JsonSerializer.Serialize(new
+    static string? Field(string json, string name)
     {
-        method = s.Method.ToString(),
-        asr = s.Asr.ToString(),
-        use24h = s.Use24h ? "true" : "false",
-        manualName = s.ManualName ?? "",
-        manualLat = s.ManualLat?.ToString(CultureInfo.InvariantCulture) ?? "",
-        manualLon = s.ManualLon?.ToString(CultureInfo.InvariantCulture) ?? "",
-        manualTz = s.ManualTimeZoneId ?? "",
-        timeZones = new[] { new { title = "Same as this PC", value = "" } }
-            .Concat(TimeZoneInfo.GetSystemTimeZones().Select(z => new { title = z.DisplayName, value = z.Id })).ToArray(),
-        methods = Enum.GetValues<Method>().Select(m => new { title = CalculationMethods.DisplayName(m), value = m.ToString() }).ToArray(),
-    });
-
+        try
+        {
+            var root = JsonDocument.Parse(json).RootElement;
+            return root.ValueKind == JsonValueKind.Object ? Str(root, name) : null;
+        }
+        catch (JsonException) { return null; }
+    }
     /// <summary>Applies submitted Action.Execute input data to the current settings. Bad values keep the current setting.</summary>
     public static WidgetSettings Parse(string json, WidgetSettings current)
     {
