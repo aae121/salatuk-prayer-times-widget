@@ -39,6 +39,10 @@ class WidgetProviderFactory<T> : IClassFactory where T : IWidgetProvider, new()
         if (pUnkOuter != IntPtr.Zero) return ComNative.CLASS_E_NOAGGREGATION;
         if (riid != typeof(T).GUID && riid != ComNative.IID_IUnknown) return ComNative.E_NOINTERFACE;
         ppvObject = MarshalInspectable<IWidgetProvider>.FromManaged(new T());
+        // Diagnostic: the host only sends customize requests through IWidgetProvider2.
+        int hr = Marshal.QueryInterface(ppvObject, typeof(IWidgetProvider2).GUID, out var p2);
+        if (hr == 0) Marshal.Release(p2);
+        Log.Write($"Factory: riid={riid} IWidgetProvider2 QI hr=0x{hr:X8}");
         return 0;
     }
 

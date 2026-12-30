@@ -13,7 +13,6 @@
     },
     {
       "type": "Container",
-      "style": "accent",
       "spacing": "Medium",
       "items": [
         {

@@ -7,7 +7,6 @@
   "body": [
     {
       "type": "Container",
-      "style": "accent",
       "items": [
         {
           "type": "ColumnSet",

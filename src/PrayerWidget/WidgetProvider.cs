@@ -25,6 +25,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
         public HostSize Size = size;
         public bool Active = active;
         public bool Customizing;
+        public string? LastPushed;
     }
 
     static readonly object Gate = new();
@@ -50,6 +51,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
                 {
                     var ctx = info.WidgetContext;
                     Widgets[ctx.Id] = new WidgetState(ctx.Id, ctx.Size, ctx.IsActive);
+                    Log.Write($"Recovered {ctx.Id} size={ctx.Size} active={ctx.IsActive} customState='{info.CustomState}'");
                 }
             }
             catch (Exception e) { Log.Write($"Recover failed: {e.Message}"); }
@@ -60,6 +62,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
 
     public void CreateWidget(WidgetContext ctx)
     {
+        Log.Write($"CreateWidget {ctx.Id} def={ctx.DefinitionId} size={ctx.Size} active={ctx.IsActive}");
         lock (Gate) Widgets[ctx.Id] = new WidgetState(ctx.Id, ctx.Size, ctx.IsActive);
         NoWidgetsLeft.Reset();
         Push(ctx.Id);
@@ -68,6 +71,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
 
     public void DeleteWidget(string widgetId, string customState)
     {
+        Log.Write($"DeleteWidget {widgetId}");
         lock (Gate)
         {
             Widgets.Remove(widgetId);
@@ -78,6 +82,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
     public void OnActionInvoked(WidgetActionInvokedArgs args)
     {
         var id = args.WidgetContext.Id;
+        Log.Write($"Action {args.Verb} on {id} size={args.WidgetContext.Size}");
         switch (args.Verb)
         {
             case "refresh":
@@ -100,6 +105,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
     public void OnWidgetContextChanged(WidgetContextChangedArgs args)
     {
         var ctx = args.WidgetContext;
+        Log.Write($"ContextChanged {ctx.Id} size={ctx.Size} active={ctx.IsActive}");
         lock (Gate)
         {
             if (Widgets.TryGetValue(ctx.Id, out var w)) w.Size = ctx.Size;
@@ -109,6 +115,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
 
     public void Activate(WidgetContext ctx)
     {
+        Log.Write($"Activate {ctx.Id} size={ctx.Size}");
         lock (Gate)
         {
             if (!Widgets.TryGetValue(ctx.Id, out var w)) Widgets[ctx.Id] = w = new WidgetState(ctx.Id, ctx.Size, true);
@@ -121,13 +128,18 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
 
     public void Deactivate(string widgetId)
     {
+        Log.Write($"Deactivate {widgetId}");
         lock (Gate)
         {
             if (Widgets.TryGetValue(widgetId, out var w)) w.Active = false;
         }
     }
 
-    public void OnCustomizationRequested(WidgetCustomizationRequestedArgs args) => SetCustomizing(args.WidgetContext.Id, true);
+    public void OnCustomizationRequested(WidgetCustomizationRequestedArgs args)
+    {
+        Log.Write($"CustomizationRequested {args.WidgetContext.Id} size={args.WidgetContext.Size} known={Widgets.ContainsKey(args.WidgetContext.Id)}");
+        SetCustomizing(args.WidgetContext.Id, true);
+    }
 
     static void SetCustomizing(string id, bool on)
     {
@@ -207,6 +219,8 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
                 data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size);
             }
             WidgetManager.GetDefault().UpdateWidget(new WidgetUpdateRequestOptions(id) { Template = template, Data = data });
+            string kind = w.Customizing ? "Customize" : fix is null ? "NoLocation" : Map(w.Size).ToString();
+            if (kind != w.LastPushed) { w.LastPushed = kind; Log.Write($"Pushed {kind} to {id}"); }
         }
         catch (Exception e) { Log.Write($"Update {id} failed: {e.Message}"); }
     }
