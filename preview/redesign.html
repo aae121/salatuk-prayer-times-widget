@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prayer Times widget: redesign</title>
+<script src="vendor.js"></script>
+<script src="redesign-data.js"></script>
+<style>
+  body { margin: 0; font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; background: #F3F3F3; color: #1A1A1A; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 12px 28px; background: #FFFFFFEE; border-bottom: 1px solid #E5E5E5; }
+  .bar h1 { font-size: 16px; font-weight: 600; margin: 0 12px 0 0; }
+  .group { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+  .group span { color: #5D5D5D; margin-right: 4px; }
+  .group button { font: inherit; padding: 4px 10px; border-radius: 4px; border: 1px solid #D1D1D1; background: #FBFBFB; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .group button.on { border-color: #1A1A1A; background: #fff; font-weight: 600; }
+  .swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .note { font-size: 12px; color: #5D5D5D; padding: 10px 28px 0; max-width: 1100px; }
+  .board { padding: 20px 28px 28px; }
+  .board.light { background: #E9EEF4; } .board.dark { background: #1C1C1C; }
+  .board h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; } .light h2 { color: #333; } .dark h2 { color: #ddd; }
+  .row { display: flex; gap: 24px; align-items: flex-start; margin-bottom: 22px; flex-wrap: wrap; }
+  .row-title { width: 150px; font-size: 13px; } .light .row-title { color: #333; } .dark .row-title { color: #ddd; }
+  .row-title b { display: block; font-size: 14px; margin-bottom: 4px; }
+  .row-title small { opacity: .75; line-height: 1.4; display: block; }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+  .label { font-size: 12px; } .light .label { color: #555; } .dark .label { color: #aaa; }
+  .widget { width: 300px; border-radius: 8px; overflow: hidden; box-sizing: border-box; }
+  .light .widget { background: #FBFBFB; box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06); }
+  .dark .widget { background: #2C2C2C; box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 0 0 1px rgba(255,255,255,.06); }
+  .hdr { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; font-size: 12px; }
+  .light .hdr { color: #444; } .dark .hdr { color: #ccc; }
+  .hdr img { width: 16px; height: 16px; }
+  .small { height: 152px; } .medium { height: 304px; } .large { height: 496px; }
+  .body { padding: 0 4px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Redesign preview</h1>
+  <div class="group" id="accents"><span>Colour</span></div>
+  <div class="group" id="langs"><span>Language</span></div>
+</div>
+<div class="note">Sample: Cairo, Friday 15 January 2027 at 1:45 PM. Asr is next; the bar shows how much of the time from Dhuhr to Asr has passed.
+The bar, the pill marking the next prayer, and the next prayer's icon are drawn as pictures in the chosen colour; in the real widget they follow your Windows accent colour (Settings &gt; Personalisation &gt; Colours).
+Text marked "accent" uses the Widgets board's own accent colour, which I still have to confirm follows yours. "Neutral" uses no colour at all.</div>
+<div id="root"></div>
+<script>
+// Light-mode and dark-mode shades of each accent, as Windows derives them (AccentDark1 / AccentLight2).
+const ACCENTS = {
+  yours:   { label: "Your accent (blue)", light: "#0067C0", dark: "#4CC2FF" },
+  green:   { label: "Green", light: "#0F7B0F", dark: "#6CCB5F" },
+  orange:  { label: "Orange", light: "#BC4B09", dark: "#FF9F5A" },
+  purple:  { label: "Purple", light: "#6B47B8", dark: "#C5A8FF" },
+  rose:    { label: "Rose", light: "#B8245C", dark: "#FF8DB4" },
+  neutral: { label: "Neutral", light: "#1A1A1A", dark: "#FFFFFF", neutral: true },
+};
+const LANGS = { english: "English", arabic: "العربية" };
+const DESIGNS = [
+  ["a", "A · Focus", "The next prayer is the hero, with a bar for the time passing. Medium shows all six prayers in two columns."],
+  ["b", "B · Schedule", "The list comes first. A pill and bar mark the next prayer in place, with its countdown beside it."],
+];
+let accent = "yours", lang = "english";
+const templates = {};
+
+function png(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")); return c.toDataURL("image/png"); }
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
+function bar(p, fill, track, rtl) {
+  return png(600, 10, g => {
+    g.fillStyle = track; roundRect(g, 0, 0, 600, 10, 5);
+    const w = Math.max(10, 600 * p); g.fillStyle = fill; roundRect(g, rtl ? 600 - w : 0, 0, w, 10, 5);
+  });
+}
+function pill(fill) { return png(8, 40, g => { g.fillStyle = fill; roundRect(g, 0, 0, 8, 40, 4); }); }
+function tint(src, color) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => res(png(im.width, im.height, g => { g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = color; g.fillRect(0, 0, im.width, im.height); }));
+    im.src = src;
+  });
+}
+
+async function dataFor(size) {
+  const a = ACCENTS[accent], rtl = lang === "arabic";
+  const d = structuredClone(window.REDESIGN.cards[`${lang}-${size}`]);
+  const p = window.REDESIGN.progress;
+  const tinted = { light: await tint(d.next.iconLight, a.light), dark: await tint(d.next.iconDark, a.dark) };
+  for (const row of d.prayers) if (row.isNext) { row.iconLight = tinted.light; row.iconDark = tinted.dark; }
+  const prev = [...d.prayers].reverse().find(r => r.isPast);
+  const nextIdx = d.prayers.findIndex(r => r.isNext);
+  d.ui = {
+    nextIconLight: tinted.light, nextIconDark: tinted.dark,
+    barLight: bar(p, a.light, "rgba(0,0,0,0.10)", rtl), barDark: bar(p, a.dark, "rgba(255,255,255,0.16)", rtl),
+    pillLight: pill(a.light), pillDark: pill(a.dark),
+    prev: prev ? { name: prev.name, time: prev.time } : { name: "", time: "" },
+    col1: d.prayers.slice(0, 3), col2: d.prayers.slice(3, 6),
+    upcoming: d.prayers.filter((r, i) => i > nextIdx && i !== 1 && r.isLater).slice(0, 2),
+  };
+  return d;
+}
+
+function hostConfig(light, accentColor) {
+  const fg = light ? "#1A1A1A" : "#FFFFFF", sub = light ? "#5D5D5D" : "#C5C5C5";
+  const colors = {
+    default: { default: fg, subtle: sub }, accent: { default: accentColor, subtle: accentColor },
+    good: { default: "#0F7B0F", subtle: "#0F7B0F" }, attention: { default: "#C42B1C", subtle: "#C42B1C" },
+    warning: { default: "#9D5D00", subtle: "#9D5D00" }, dark: { default: fg, subtle: sub }, light: { default: fg, subtle: sub }
+  };
+  return new AdaptiveCards.HostConfig({
+    fontFamily: '"Segoe UI Variable Text", "Segoe UI", sans-serif',
+    spacing: { small: 4, default: 8, medium: 12, large: 16, extraLarge: 24, padding: 12 },
+    fontSizes: { small: 12, default: 14, medium: 16, large: 20, extraLarge: 28 },
+    fontWeights: { lighter: 300, default: 400, bolder: 600 },
+    containerStyles: { default: { backgroundColor: "transparent", foregroundColors: colors } },
+    separator: { lineThickness: 1, lineColor: light ? "#E5E5E5" : "#3D3D3D" }
+  });
+}
+
+function render(templateText, data, light) {
+  const a = ACCENTS[accent];
+  let text = templateText;
+  if (a.neutral) text = text.replaceAll('"color": "Accent"', '"color": "Default"');
+  if (lang === "arabic") text = text.replace('"rtl": false', '"rtl": true');
+  const expanded = new ACData.Template(JSON.parse(text)).expand({ $root: data, $host: { isLightTheme: light } });
+  const card = new AdaptiveCards.AdaptiveCard();
+  card.hostConfig = hostConfig(light, light ? a.light : a.dark);
+  card.parse(expanded);
+  return card.render();
+}
+
+async function draw() {
+  const root = document.getElementById("root"); root.innerHTML = "";
+  const data = { small: await dataFor("small"), medium: await dataFor("medium"), large: await dataFor("large") };
+  for (const light of [true, false]) {
+    const board = document.createElement("div"); board.className = "board " + (light ? "light" : "dark");
+    board.innerHTML = `<h2>${light ? "Light mode" : "Dark mode"}</h2>`;
+    for (const [key, title, blurb] of DESIGNS) {
+      const row = document.createElement("div"); row.className = "row";
+      row.innerHTML = `<div class="row-title"><b>${title}</b><small>${blurb}</small></div>`;
+      for (const size of ["small", "medium", "large"]) {
+        const col = document.createElement("div"); col.className = "col";
+        col.innerHTML = `<div class="label">${size[0].toUpperCase() + size.slice(1)}</div>`;
+        const w = document.createElement("div"); w.className = "widget " + size;
+        w.innerHTML = `<div class="hdr"><img src="../src/PrayerWidget/Assets/Icon.png">Prayer Times</div>`;
+        const body = document.createElement("div"); body.className = "body";
+        body.appendChild(render(templates[`${key}-${size}`], data[size], light));
+        w.appendChild(body); col.appendChild(w); row.appendChild(col);
+      }
+      board.appendChild(row);
+    }
+    root.appendChild(board);
+  }
+}
+
+function buttons(id, items, get, set) {
+  const g = document.getElementById(id);
+  for (const [k, v] of Object.entries(items)) {
+    const b = document.createElement("button");
+    b.innerHTML = (v.light ? `<i class="swatch" style="background:${v.neutral ? "linear-gradient(90deg,#1A1A1A 50%,#fff 50%);border:1px solid #999" : v.light}"></i>` : "") + (v.label ?? v);
+    b.onclick = () => { set(k); [...g.querySelectorAll("button")].forEach(x => x.classList.remove("on")); b.classList.add("on"); draw(); };
+    if (k === get()) b.classList.add("on");
+    g.appendChild(b);
+  }
+}
+
+(async () => {
+  for (const d of ["a", "b"]) for (const s of ["small", "medium", "large"])
+    templates[`${d}-${s}`] = await (await fetch(`redesign/${d}-${s}.json`)).text();
+  buttons("accents", ACCENTS, () => accent, k => accent = k);
+  buttons("langs", LANGS, () => lang, k => lang = k);
+  draw();
+})();
+</script>
+</body>
+</html>

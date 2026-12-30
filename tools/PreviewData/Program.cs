@@ -23,4 +23,13 @@ cards["ar-settings"] = new { template = JsonDocument.Parse(CustomizeForm.Templat
 cards["ar-results"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Results, rtl: true)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(ar, "القاهرة")).RootElement };
 Directory.CreateDirectory(outDir);
 File.WriteAllText(Path.Combine(outDir, "cards.js"), "window.CARDS = " + JsonSerializer.Serialize(cards) + ";");
+// Sample data for the redesign mockups (preview/redesign.html): real card data in both languages, plus how far
+// the current prayer period has gone (Dhuhr to Asr at 13:45).
+var redesign = new Dictionary<string, object>();
+foreach (var lang in new[] { UiLanguage.English, UiLanguage.Arabic })
+    foreach (var size in Enum.GetValues<WidgetSize>())
+        redesign[$"{lang}-{size}".ToLowerInvariant()] = JsonDocument.Parse(CardData.Build(now, fix, tz, s with { Language = lang }, size)).RootElement;
+var day = PrayerCalculator.Compute(DateOnly.FromDateTime(now), fix.Lat, fix.Lon, tz, s.Method, s.Asr);
+double progress = (now - day.Dhuhr) / (day.Asr - day.Dhuhr);
+File.WriteAllText(Path.Combine(outDir, "redesign-data.js"), "window.REDESIGN = " + JsonSerializer.Serialize(new { progress, cards = redesign }) + ";");
 Console.WriteLine("Wrote " + Path.GetFullPath(Path.Combine(outDir, "cards.js")));

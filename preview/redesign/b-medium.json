@@ -1,0 +1,40 @@
+{
+  "type": "AdaptiveCard", "version": "1.6",
+  "body": [ { "type": "Container", "rtl": false, "items": [
+    { "type": "ColumnSet", "columns": [
+      { "type": "Column", "width": "stretch", "items": [
+        { "type": "TextBlock", "text": "${city}", "weight": "Bolder", "size": "Medium", "wrap": false },
+        { "type": "TextBlock", "text": "${shortDate} · ${hijri}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": true } ] },
+      { "type": "Column", "width": "auto", "items": [
+        { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${refreshIconLight}", "width": "16px", "height": "16px", "altText": "${t.refresh}" },
+        { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${refreshIconDark}", "width": "16px", "height": "16px", "altText": "${t.refresh}" } ] } ] },
+
+    { "type": "Container", "spacing": "Medium", "items": [
+      { "type": "Container", "$data": "${prayers}", "spacing": "Small", "items": [
+        { "type": "ColumnSet", "columns": [
+          { "type": "Column", "width": "4px", "verticalContentAlignment": "Center", "items": [
+            { "type": "Container", "$when": "${isNext}", "items": [
+              { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${$root.ui.pillLight}", "width": "4px", "height": "16px", "altText": "" },
+              { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${$root.ui.pillDark}", "width": "4px", "height": "16px", "altText": "" } ] } ] },
+          { "type": "Column", "width": "auto", "verticalContentAlignment": "Center", "items": [
+            { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${iconLight}", "width": "16px", "height": "16px", "altText": "${name}" },
+            { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${iconDark}", "width": "16px", "height": "16px", "altText": "${name}" } ] },
+          { "type": "Column", "width": "stretch", "verticalContentAlignment": "Center", "items": [
+            { "type": "TextBlock", "$when": "${isNext}", "text": "${name}", "weight": "Bolder", "color": "Accent", "wrap": false },
+            { "type": "TextBlock", "$when": "${isPast}", "text": "${name}", "isSubtle": true, "wrap": false },
+            { "type": "TextBlock", "$when": "${isLater}", "text": "${name}", "wrap": false } ] },
+          { "type": "Column", "$when": "${isNext}", "width": "auto", "verticalContentAlignment": "Center", "items": [
+            { "type": "TextBlock", "text": "${$root.next.countdown}", "size": "Small", "color": "Accent", "wrap": false } ] },
+          { "type": "Column", "width": "auto", "verticalContentAlignment": "Center", "items": [
+            { "type": "TextBlock", "$when": "${isNext}", "text": "${time}", "weight": "Bolder", "color": "Accent", "wrap": false },
+            { "type": "TextBlock", "$when": "${isPast}", "text": "${time}", "isSubtle": true, "wrap": false },
+            { "type": "TextBlock", "$when": "${isLater}", "text": "${time}", "wrap": false } ] } ] },
+        { "type": "Container", "$when": "${isNext}", "spacing": "Small", "items": [
+          { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${$root.ui.barLight}", "size": "Stretch", "altText": "" },
+          { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${$root.ui.barDark}", "size": "Stretch", "altText": "" } ] } ] } ] },
+
+    { "type": "ColumnSet", "separator": true, "spacing": "Medium", "columns": [
+      { "type": "Column", "width": "stretch", "items": [ { "type": "TextBlock", "text": "${night[0].name} ${night[0].time}", "size": "Small", "isSubtle": true, "wrap": false } ] },
+      { "type": "Column", "width": "auto", "items": [ { "type": "TextBlock", "text": "${night[1].name} ${night[1].time}", "size": "Small", "isSubtle": true, "wrap": false } ] } ] }
+  ] } ]
+}

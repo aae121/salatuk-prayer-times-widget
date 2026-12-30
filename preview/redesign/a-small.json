@@ -1,0 +1,17 @@
+{
+  "type": "AdaptiveCard", "version": "1.6",
+  "body": [ { "type": "Container", "rtl": false, "items": [
+    { "type": "ColumnSet", "columns": [
+      { "type": "Column", "width": "auto", "verticalContentAlignment": "Center", "items": [
+        { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${ui.nextIconLight}", "width": "20px", "height": "20px", "altText": "${next.name}" },
+        { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${ui.nextIconDark}", "width": "20px", "height": "20px", "altText": "${next.name}" } ] },
+      { "type": "Column", "width": "stretch", "verticalContentAlignment": "Center", "items": [
+        { "type": "TextBlock", "text": "${next.name}", "weight": "Bolder", "color": "Accent", "wrap": false } ] },
+      { "type": "Column", "width": "auto", "verticalContentAlignment": "Center", "items": [
+        { "type": "TextBlock", "text": "${next.countdown}", "size": "Small", "weight": "Bolder", "color": "Accent", "wrap": false } ] } ] },
+    { "type": "TextBlock", "text": "${next.time}", "size": "ExtraLarge", "weight": "Bolder", "spacing": "None", "wrap": false },
+    { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${ui.barLight}", "size": "Stretch", "spacing": "Small", "altText": "" },
+    { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${ui.barDark}", "size": "Stretch", "spacing": "Small", "altText": "" },
+    { "type": "TextBlock", "text": "${t.then} ${after.name} · ${after.time}", "size": "Small", "isSubtle": true, "spacing": "Small", "wrap": false }
+  ] } ]
+}
