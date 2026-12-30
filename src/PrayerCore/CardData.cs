@@ -15,7 +15,7 @@ public record WidgetSettings(
     string? ManualName = null,
     string? ManualTimeZoneId = null,
     UiLanguage Language = UiLanguage.Auto,
-    bool UseAccent = true,
+    CardColour Colour = CardColour.Accent,
     int AlertMinutes = 20,
     string BeforeModes = AlertModes.Default,
     string AtTimeModes = AlertModes.Default)
@@ -32,11 +32,11 @@ public record LocationFix(double Lat, double Lon, string DisplayName);
 
 public static class CardTemplates
 {
-    /// <param name="neutral">The Neutral colour setting: accent-coloured text becomes the normal text colour.</param>
-    public static string Get(WidgetSize size, bool hasLocation, bool rtl = false, bool neutral = false)
+    /// <param name="colour">The Colour setting: accent-coloured text takes the board's colour of that choice.</param>
+    public static string Get(WidgetSize size, bool hasLocation, bool rtl = false, CardColour colour = CardColour.Accent)
     {
         var t = Directed(Load(!hasLocation ? "NoLocation" : size.ToString()), rtl);
-        return neutral ? t.Replace("\"color\": \"Accent\"", "\"color\": \"Default\"") : t;
+        return colour == CardColour.Accent ? t : t.Replace("\"color\": \"Accent\"", $"\"color\": \"{AccentColors.TextColour(colour)}\"");
     }
 
     /// <summary>Every template wraps its body in one container with "rtl": false; Arabic flips it.</summary>
@@ -60,7 +60,7 @@ public static class CardData
     /// <param name="accent">The Windows accent colour; Windows' default blue when unknown.</param>
     public static string Build(DateTime nowLocal, LocationFix fix, TimeZoneInfo tz, WidgetSettings s, WidgetSize size, CultureInfo? windows = null, AccentColors? accent = null)
     {
-        var colors = !s.UseAccent ? AccentColors.Neutral : accent ?? AccentColors.Default;
+        var colors = AccentColors.For(s.Colour, accent);
         var tx = Texts.For(s.Language, windows);
         string Format(DateTime t, bool use24h) => tx.Time(t, use24h);
         var date = DateOnly.FromDateTime(nowLocal);

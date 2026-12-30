@@ -35,8 +35,8 @@ function hostConfig(light, accent) {
     backgroundColor: bg,
     foregroundColors: {
       default: { default: fg, subtle: sub }, accent: { default: acc, subtle: acc },
-      good: { default: "#0F7B0F", subtle: "#0F7B0F" }, attention: { default: "#C42B1C", subtle: "#C42B1C" },
-      warning: { default: "#9D5D00", subtle: "#9D5D00" }, dark: { default: fg, subtle: sub }, light: { default: fg, subtle: sub }
+      good: { default: light ? "#0F7B0F" : "#6CCB5F", subtle: light ? "#0F7B0F" : "#6CCB5F" }, attention: { default: light ? "#C42B1C" : "#FF99A4", subtle: light ? "#C42B1C" : "#FF99A4" },
+      warning: { default: light ? "#9D5D00" : "#FCE100", subtle: light ? "#9D5D00" : "#FCE100" }, dark: { default: fg, subtle: sub }, light: { default: fg, subtle: sub }
     }
   });
   return new AdaptiveCards.HostConfig({

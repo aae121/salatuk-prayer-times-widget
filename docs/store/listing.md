@@ -31,7 +31,7 @@ ACCURATE FOR YOUR AREA
 Automatic picks the official method where you are: Egyptian General Authority, Umm al-Qura (with the Ramadan Isha rule), Dubai, Kuwait, Qatar, Karachi, Singapore, Diyanet, ISNA or Muslim World League. You can choose any method yourself, and Standard or Hanafi Asr.
 
 FITS YOUR WINDOWS
-Light and dark mode, and your Windows accent colour, which updates the moment you change it. Prefer no colour? Choose Neutral.
+Light and dark mode, and your Windows accent colour, which updates the moment you change it. Or pick Green, Amber or Red, or Neutral for no colour.
 
 PRIVATE AND OFFLINE
 No account, no ads, no tracking. Pick any of 32,000 cities, in English or Arabic, if you'd rather not use location.
@@ -51,7 +51,7 @@ Official calculation method chosen for your region
 Standard or Hanafi Asr
 Small, medium and large widget sizes
 Follows Windows light and dark mode
-Uses your Windows accent colour, or Neutral
+Uses your Windows accent colour, or Green, Amber, Red or Neutral
 Full Arabic with right-to-left layout
 Gregorian and Hijri dates
 12-hour or 24-hour clock
@@ -103,7 +103,7 @@ https://github.com/aae121/prayer-times-widget/issues
 يختار الوضع التلقائي الطريقة الرسمية حيث أنت: الهيئة المصرية العامة للمساحة، وأم القرى (مع قاعدة عشاء رمضان)، ودبي، والكويت، وقطر، وكراتشي، وسنغافورة، ورئاسة الشؤون الدينية التركية، والجمعية الإسلامية لأمريكا الشمالية، ورابطة العالم الإسلامي. ويمكنك اختيار أي طريقة بنفسك، والعصر على مذهب الجمهور أو الحنفي.
 
 يناسب ويندوز
-الوضع الفاتح والداكن، ولون ويندوز الذي تختاره، ويتغير فوراً عند تغييره. تفضّل بلا ألوان؟ اختر «محايد».
+الوضع الفاتح والداكن، ولون ويندوز الذي تختاره، ويتغير فوراً عند تغييره. أو اختر الأخضر أو الكهرماني أو الأحمر، أو «محايد» بلا ألوان.
 
 خاص ويعمل دون إنترنت
 بلا حساب ولا إعلانات ولا تتبّع. اختر أياً من ٣٢ ألف مدينة بالعربية أو الإنجليزية إن لم ترد استخدام الموقع.
@@ -120,7 +120,7 @@ https://github.com/aae121/prayer-times-widget/issues
 العصر على مذهب الجمهور أو الحنفي
 ثلاثة أحجام للأداة
 يتبع الوضع الفاتح والداكن في ويندوز
-يستخدم لون ويندوز أو اللون المحايد
+يستخدم لون ويندوز، أو الأخضر أو الكهرماني أو الأحمر أو المحايد
 واجهة عربية كاملة من اليمين إلى اليسار
 التاريخ الميلادي والهجري
 نظام ١٢ أو ٢٤ ساعة

@@ -8,7 +8,12 @@ public readonly record struct Rgb(byte R, byte G, byte B)
 {
     public static Rgb Parse(string hex) =>
         new(byte.Parse(hex.AsSpan(1, 2), NumberStyles.HexNumber), byte.Parse(hex.AsSpan(3, 2), NumberStyles.HexNumber), byte.Parse(hex.AsSpan(5, 2), NumberStyles.HexNumber));
+
+    public override string ToString() => $"#{R:X2}{G:X2}{B:X2}";
 }
+
+/// <summary>The Colour setting. Card text can only use the board's named colours, so each choice is one of them.</summary>
+public enum CardColour { Accent, Neutral, Green, Amber, Red }
 
 /// <summary>The accent shade used on a light board and on a dark board (Windows' AccentDark1 and AccentLight2).</summary>
 public sealed record AccentColors(Rgb Light, Rgb Dark)
@@ -17,6 +22,30 @@ public sealed record AccentColors(Rgb Light, Rgb Dark)
     public static readonly AccentColors Default = new(Rgb.Parse("#005FB8"), Rgb.Parse("#60CDFF"));
     /// <summary>No colour: the board's text colours.</summary>
     public static readonly AccentColors Neutral = new(Rgb.Parse("#1A1A1A"), Rgb.Parse("#FFFFFF"));
+    // Windows' success, caution and critical colours, which the board uses for Good, Warning and Attention text.
+    public static readonly AccentColors Green = new(Rgb.Parse("#0F7B0F"), Rgb.Parse("#6CCB5F"));
+    public static readonly AccentColors Amber = new(Rgb.Parse("#9D5D00"), Rgb.Parse("#FCE100"));
+    public static readonly AccentColors Red = new(Rgb.Parse("#C42B1C"), Rgb.Parse("#FF99A4"));
+
+    /// <summary>The shades for the drawings, matching the text colour of the same choice.</summary>
+    public static AccentColors For(CardColour colour, AccentColors? windowsAccent) => colour switch
+    {
+        CardColour.Neutral => Neutral,
+        CardColour.Green => Green,
+        CardColour.Amber => Amber,
+        CardColour.Red => Red,
+        _ => windowsAccent ?? Default,
+    };
+
+    /// <summary>The board's named text colour for a choice.</summary>
+    public static string TextColour(CardColour colour) => colour switch
+    {
+        CardColour.Neutral => "Default",
+        CardColour.Green => "Good",
+        CardColour.Amber => "Warning",
+        CardColour.Red => "Attention",
+        _ => "Accent",
+    };
 }
 
 /// <summary>

@@ -309,7 +309,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
             else
             {
                 var size = Map(w.Size);
-                template = CardTemplates.Get(size, hasLocation: true, rtl, neutral: !settings.UseAccent);
+                template = CardTemplates.Get(size, hasLocation: true, rtl, settings.Colour);
                 var tz = LocationResolver.TimeZoneFor(settings);
                 data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size, windows, WindowsAccent.Current());
             }

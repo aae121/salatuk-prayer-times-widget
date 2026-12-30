@@ -6,7 +6,7 @@ $out = Join-Path $PSScriptRoot '..\src\PrayerWidget\Assets'
 New-Item -ItemType Directory -Force $out | Out-Null
 $accent = [System.Drawing.Color]::FromArgb(255, 0, 120, 212)
 
-function New-Crescent([int]$size, [string]$name, [bool]$tile) {
+function New-Crescent([int]$size, [string]$name, [bool]$tile, [System.Drawing.Color]$color = $accent) {
     $bmp = New-Object System.Drawing.Bitmap $size, $size
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
@@ -20,7 +20,7 @@ function New-Crescent([int]$size, [string]$name, [bool]$tile) {
     $inner.AddEllipse($pad + $off, $pad - [int]($d * 0.08), $d, $d)
     $region = New-Object System.Drawing.Region $outer
     $region.Exclude($inner)
-    $g.FillRegion((New-Object System.Drawing.SolidBrush $accent), $region)
+    $g.FillRegion((New-Object System.Drawing.SolidBrush $color), $region)
     # small star
     $s = [single]($size * 0.10)
     $cx = [single]($size * 0.70); $cy = [single]($size * 0.36)
@@ -29,7 +29,7 @@ function New-Crescent([int]$size, [string]$name, [bool]$tile) {
         $a = [Math]::PI / 5 * $i - [Math]::PI / 2
         New-Object System.Drawing.PointF ([single]($cx + $r * [Math]::Cos($a))), ([single]($cy + $r * [Math]::Sin($a)))
     }
-    $g.FillPolygon((New-Object System.Drawing.SolidBrush $accent), [System.Drawing.PointF[]]$pts)
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush $color), [System.Drawing.PointF[]]$pts)
     $bmp.Save((Join-Path $out $name), [System.Drawing.Imaging.ImageFormat]::Png)
     $g.Dispose(); $bmp.Dispose()
 }
@@ -39,6 +39,9 @@ New-Crescent 50 'StoreLogo.png' $false
 New-Crescent 44 'Square44x44Logo.png' $false
 New-Crescent 150 'Square150x150Logo.png' $false
 New-Crescent 64 'Icon.png' $false
+# The widget's header icon follows the board's text colour, so it matches any colour setting.
+New-Crescent 64 'IconLight.png' $false ([System.Drawing.Color]::FromArgb(255, 26, 26, 26))
+New-Crescent 64 'IconDark.png' $false ([System.Drawing.Color]::White)
 $out = Join-Path $PSScriptRoot '..\docs\store\images'
 New-Item -ItemType Directory -Force $out | Out-Null
 New-Crescent 300 'tile-300x300.png' $false

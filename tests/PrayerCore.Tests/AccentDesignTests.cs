@@ -64,13 +64,13 @@ public class AccentDesignTests
     [Fact]
     public void Neutral_uses_no_accent_colour()
     {
-        var ui = Card(new DateTime(2027, 1, 15, 13, 45, 0), new WidgetSettings(UseAccent: false), Green).GetProperty("ui");
+        var ui = Card(new DateTime(2027, 1, 15, 13, 45, 0), new WidgetSettings(Colour: CardColour.Neutral), Green).GetProperty("ui");
         Assert.Equal(Visuals.Pill(AccentColors.Neutral.Light), ui.GetProperty("pillLight").GetString());
         Assert.Equal(Visuals.TintedIcon("asr", AccentColors.Neutral.Dark), ui.GetProperty("nextIconDark").GetString());
         foreach (var size in Enum.GetValues<WidgetSize>())
         {
             Assert.Contains("\"color\": \"Accent\"", CardTemplates.Get(size, true));
-            Assert.DoesNotContain("\"color\": \"Accent\"", CardTemplates.Get(size, true, neutral: true));
+            Assert.DoesNotContain("\"color\": \"Accent\"", CardTemplates.Get(size, true, colour: CardColour.Neutral));
         }
     }
 
@@ -116,18 +116,63 @@ public class AccentDesignTests
     }
 
     [Theory]
-    [InlineData("Neutral", false)]
-    [InlineData("Accent", true)]
-    public void Colour_setting_is_saved(string value, bool useAccent) =>
-        Assert.Equal(useAccent, CustomizeForm.Parse($$"""{"colour":"{{value}}"}""", new WidgetSettings(UseAccent: !useAccent)).UseAccent);
+    [InlineData("Neutral", CardColour.Neutral)]
+    [InlineData("Accent", CardColour.Accent)]
+    [InlineData("Green", CardColour.Green)]
+    [InlineData("Amber", CardColour.Amber)]
+    [InlineData("Red", CardColour.Red)]
+    public void Colour_setting_is_saved(string value, CardColour expected) =>
+        Assert.Equal(expected, CustomizeForm.Parse($$"""{"colour":"{{value}}"}""", new WidgetSettings(Colour: expected == CardColour.Red ? CardColour.Neutral : CardColour.Red)).Colour);
+
+    [Fact]
+    public void Unknown_colour_keeps_the_current_one() =>
+        Assert.Equal(CardColour.Red, CustomizeForm.Parse("""{"colour":"Purple"}""", new WidgetSettings(Colour: CardColour.Red)).Colour);
 
     [Fact]
     public void Settings_page_offers_the_colour_starting_on_the_Windows_accent()
     {
-        Assert.True(new WidgetSettings().UseAccent);
+        Assert.Equal(CardColour.Accent, new WidgetSettings().Colour);
         var d = JsonDocument.Parse(CustomizeForm.BuildData(new WidgetSettings())).RootElement;
         Assert.Equal("Accent", d.GetProperty("colour").GetString());
-        Assert.Equal(["Accent", "Neutral"], d.GetProperty("colours").EnumerateArray().Select(c => c.GetProperty("value").GetString()!).ToArray());
+        Assert.Equal(["Accent", "Neutral", "Green", "Amber", "Red"], d.GetProperty("colours").EnumerateArray().Select(c => c.GetProperty("value").GetString()!).ToArray());
+        Assert.Equal(["Windows accent", "Neutral", "Green", "Amber", "Red"], d.GetProperty("colours").EnumerateArray().Select(c => c.GetProperty("title").GetString()!).ToArray());
+        var ar = JsonDocument.Parse(CustomizeForm.BuildData(new WidgetSettings(Language: UiLanguage.Arabic))).RootElement;
+        Assert.Equal(["لون ويندوز", "محايد", "أخضر", "كهرماني", "أحمر"], ar.GetProperty("colours").EnumerateArray().Select(c => c.GetProperty("title").GetString()!).ToArray());
         Assert.Contains("\"id\": \"colour\"", CustomizeForm.Template(CustomizePage.Settings));
+    }
+
+    /// <summary>Full match: text uses the board's own colour of that name, and every drawing uses the same shade.</summary>
+    [Theory]
+    [InlineData(CardColour.Green, "Good")]
+    [InlineData(CardColour.Amber, "Warning")]
+    [InlineData(CardColour.Red, "Attention")]
+    [InlineData(CardColour.Accent, "Accent")]
+    [InlineData(CardColour.Neutral, "Default")]
+    public void Text_and_drawings_share_one_colour(CardColour colour, string textColour)
+    {
+        foreach (var size in Enum.GetValues<WidgetSize>())
+        {
+            var t = CardTemplates.Get(size, true, colour: colour);
+            Assert.Contains($"\"color\": \"{textColour}\"", t);
+            if (colour != CardColour.Accent) Assert.DoesNotContain("\"color\": \"Accent\"", t);
+        }
+        var shade = AccentColors.For(colour, Green); // Green stands in for the Windows accent
+        var ui = Card(new DateTime(2027, 1, 15, 13, 45, 0), new WidgetSettings(Colour: colour), Green).GetProperty("ui");
+        Assert.Equal(Visuals.Pill(shade.Light), ui.GetProperty("pillLight").GetString());
+        Assert.Equal(Visuals.Pill(shade.Dark), ui.GetProperty("pillDark").GetString());
+        Assert.Equal(Visuals.TintedIcon("asr", shade.Light), ui.GetProperty("nextIconLight").GetString());
+        Assert.Equal(Visuals.TintedIcon("asr", shade.Dark), ui.GetProperty("nextIconDark").GetString());
+        Assert.Equal(Visuals.Bar(ui.GetProperty("progress").GetDouble(), shade.Light, light: true, rtl: false), ui.GetProperty("barLight").GetString());
+    }
+
+    [Fact]
+    public void Chosen_colours_ignore_the_Windows_accent_and_use_the_boards_shades()
+    {
+        Assert.Equal(Green, AccentColors.For(CardColour.Accent, Green));
+        Assert.Equal(AccentColors.Default, AccentColors.For(CardColour.Accent, null));
+        Assert.Equal(AccentColors.Neutral, AccentColors.For(CardColour.Neutral, Green));
+        Assert.Equal(("#0F7B0F", "#6CCB5F"), (AccentColors.For(CardColour.Green, null).Light.ToString(), AccentColors.For(CardColour.Green, null).Dark.ToString()));
+        Assert.Equal(("#9D5D00", "#FCE100"), (AccentColors.For(CardColour.Amber, null).Light.ToString(), AccentColors.For(CardColour.Amber, null).Dark.ToString()));
+        Assert.Equal(("#C42B1C", "#FF99A4"), (AccentColors.For(CardColour.Red, null).Light.ToString(), AccentColors.For(CardColour.Red, null).Dark.ToString()));
     }
 }

@@ -140,7 +140,7 @@ A Windows notification 20 minutes before each prayer ("Asr in 20 minutes"), and 
 | Asr time | Standard (Shafi'i, Maliki, Hanbali) or Hanafi |
 | Clock | 12-hour or 24-hour |
 | Language | Automatic (Windows language), English or العربية |
-| Colour | Windows accent or Neutral |
+| Colour | Windows accent, Neutral, Green, Amber or Red. Text, the progress bar, the marker and the next prayer's icon all take the same colour |
 | Notify before prayer | Off, 5, 10, 15, 20 (default) or 30 minutes |
 | Notifications | For each of Fajr, Dhuhr, Asr, Maghrib, Isha and the last third: the reminder before it and the alert at its time, each On, Silent or Off |
 
