@@ -22,6 +22,7 @@ It follows your location as you travel, picks the official calculation method fo
 WHAT YOU GET
 • Fajr, Sunrise, Dhuhr, Asr, Maghrib and Isha, plus Midnight and the last third of the night
 • The next prayer, a live countdown and a bar showing how much of the wait has passed
+• Notifications before each prayer (5 to 30 minutes, your choice) and at prayer time
 • Three sizes: small, medium and large
 • Gregorian and Hijri (Umm al-Qura) dates
 • Full Arabic with a right-to-left layout, chosen automatically from your Windows language
@@ -93,6 +94,7 @@ https://github.com/aae121/prayer-times-widget/issues
 ما الذي ستحصل عليه
 • الفجر والشروق والظهر والعصر والمغرب والعشاء، مع منتصف الليل والثلث الأخير
 • الصلاة القادمة مع عدّ تنازلي وشريط يوضح الوقت المنقضي
+• تنبيه قبل كل صلاة (من ٥ إلى ٣٠ دقيقة حسب اختيارك) وعند دخول الوقت
 • ثلاثة أحجام: صغير ومتوسط وكبير
 • التاريخ الميلادي والهجري (أم القرى)
 • واجهة عربية كاملة من اليمين إلى اليسار، تُختار تلقائياً حسب لغة ويندوز

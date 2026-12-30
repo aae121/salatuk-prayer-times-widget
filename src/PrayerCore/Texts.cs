@@ -58,6 +58,17 @@ public sealed class Texts
         ? Digits(use24h ? t.ToString("HH:mm", Inv) : $"{t.ToString("h:mm", Inv)} {(t.Hour < 12 ? "ص" : "م")}")
         : t.ToString(use24h ? "HH:mm" : "h:mm tt", Inv);
 
+    /// <summary>"20 minutes", "٢٠ دقيقة" (Arabic uses the plural دقائق for 3 to 10).</summary>
+    public string Minutes(int n) => Rtl
+        ? Digits($"{n} {(n is >= 3 and <= 10 ? "دقائق" : "دقيقة")}")
+        : n == 1 ? "1 minute" : $"{n} minutes";
+
+    /// <summary>Notification title shortly before a prayer: "Asr in 20 minutes".</summary>
+    public string AlertSoon(string prayer, int minutes) => Rtl ? $"{prayer} بعد {Minutes(minutes)}" : $"{prayer} in {Minutes(minutes)}";
+
+    /// <summary>Notification title at prayer time: "It's time for Asr".</summary>
+    public string AlertNow(string prayer) => Rtl ? $"حان وقت صلاة {prayer}" : $"It's time for {prayer}";
+
     public string Countdown(TimeSpan remaining)
     {
         if (remaining.TotalMinutes < 1) return _labels["now"];
@@ -120,6 +131,8 @@ public sealed class Texts
             ["howToSteps"] = "1.  Press Win + W to open Widgets.\n2.  Select + (Add widgets).\n3.  Choose Salatuk, then pick a size.",
             ["howToNote"] = "To change the city, method or language later, open the widget's ⋯ menu and choose Customize.",
             ["openWidgets"] = "Open Widgets", ["close"] = "Close",
+            ["alertBefore"] = "Notify before prayer", ["alertOff"] = "Off", ["alertAtTime"] = "At prayer time",
+            ["notificationsOff"] = "Notifications for Salatuk are turned off in Windows.", ["openNotificationSettings"] = "Open notification settings",
             ["followingDevice"] = "Following this device", ["setTo"] = "Set to {0}",
             ["findACity"] = "Find a city", ["placeholder"] = "Type a city, e.g. Makkah", ["search"] = "Search",
             ["useDevice"] = "Use this device's location", ["credit"] = "City names: GeoNames, CC BY 4.0",
@@ -152,6 +165,8 @@ public sealed class Texts
             ["howToSteps"] = "١.  اضغط Win + W لفتح الأدوات.\n٢.  اختر + (إضافة أدوات).\n٣.  اختر «صلاتك» ثم الحجم الذي تريده.",
             ["howToNote"] = "لتغيير المدينة أو طريقة الحساب أو اللغة لاحقاً، افتح قائمة ⋯ في الأداة واختر «تخصيص».",
             ["openWidgets"] = "فتح الأدوات", ["close"] = "إغلاق",
+            ["alertBefore"] = "تنبيه قبل الصلاة", ["alertOff"] = "إيقاف", ["alertAtTime"] = "عند دخول الوقت",
+            ["notificationsOff"] = "إشعارات «صلاتك» متوقفة في Windows.", ["openNotificationSettings"] = "فتح إعدادات الإشعارات",
             ["followingDevice"] = "يتبع موقع هذا الجهاز", ["setTo"] = "المدينة: {0}",
             ["findACity"] = "ابحث عن مدينة", ["placeholder"] = "اكتب اسم مدينة، مثل مكة", ["search"] = "بحث",
             ["useDevice"] = "استخدام موقع هذا الجهاز", ["credit"] = "أسماء المدن: GeoNames، CC BY 4.0",

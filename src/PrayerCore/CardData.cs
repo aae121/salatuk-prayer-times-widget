@@ -15,7 +15,9 @@ public record WidgetSettings(
     string? ManualName = null,
     string? ManualTimeZoneId = null,
     UiLanguage Language = UiLanguage.Auto,
-    bool UseAccent = true);
+    bool UseAccent = true,
+    int AlertMinutes = 20,
+    bool AlertAtTime = true);
 
 public record LocationFix(double Lat, double Lon, string DisplayName);
 

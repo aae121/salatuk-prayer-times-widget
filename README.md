@@ -124,6 +124,10 @@ Open them from the widget's **⋯ → Customize** menu, or by tapping the method
 - The refresh button (↻) looks up your location again right away.
 - If location is off, the widget says so and offers to open Windows location settings or to set a city instead.
 
+### Notifications
+
+A Windows notification 20 minutes before each prayer ("Asr in 20 minutes"), and another when the time begins ("It's time for Asr"). Both can be changed in Customize. They are scheduled with Windows a few days ahead, so they arrive even when the Widgets board is closed, follow Do Not Disturb, and open the board when selected. Sunrise has none, as it is not a prayer. If Windows has notifications turned off, Customize says so and links to the setting.
+
 </details>
 
 <details>
@@ -137,6 +141,8 @@ Open them from the widget's **⋯ → Customize** menu, or by tapping the method
 | Clock | 12-hour or 24-hour |
 | Language | Automatic (Windows language), English or العربية |
 | Colour | Windows accent or Neutral |
+| Notify before prayer | Off, 5, 10, 15, 20 (default) or 30 minutes |
+| At prayer time | A notification when the prayer time begins (on by default) |
 
 </details>
 

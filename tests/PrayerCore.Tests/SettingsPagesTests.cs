@@ -134,8 +134,9 @@ public class SettingsPagesTests
     public void Settings_page_has_method_asr_and_clock_with_save_location_cancel()
     {
         var t = CustomizeForm.Template(CustomizePage.Settings);
-        Assert.Equal(["asr", "colour", "language", "location", "method", "use24h"], InputIds(t));
-        Assert.Equal(["cancelCustomize", "openLocation", "saveSettings"], Verbs(t));
+        Assert.Equal(["alertAtTime", "alertMinutes", "asr", "colour", "language", "location", "method", "use24h"], InputIds(t));
+        Assert.Equal(["cancelCustomize", "openLocation", "openNotificationSettings", "saveSettings"], Verbs(t));
+        Assert.Equal("none", AssociatedInputs(t, "openNotificationSettings"));
         Assert.Equal("none", AssociatedInputs(t, "cancelCustomize"));
     }
 

@@ -82,7 +82,11 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
         lock (Gate)
         {
             Widgets.Remove(widgetId);
-            if (Widgets.Count == 0) NoWidgetsLeft.Set();
+            if (Widgets.Count == 0)
+            {
+                AlertScheduler.Sync([]); // no widget left: no more notifications
+                NoWidgetsLeft.Set();
+            }
         }
     }
 
@@ -94,6 +98,9 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
         {
             case "refresh":
                 _ = RefreshLocationAsync(force: true);
+                break;
+            case "openNotificationSettings":
+                _ = Launcher.LaunchUriAsync(new Uri("ms-settings:notifications"));
                 break;
             case "openLocationSettings":
                 _ = Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
@@ -220,6 +227,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
             active = Widgets.Values.Where(w => w.Active).Select(w => w.Id).ToList();
         }
         foreach (var id in active) Push(id);
+        SyncAlerts(); // adds the next day's notifications as days pass
         // Location is looked up only while a widget is on screen; the refresh pushes again when done.
         if (RefreshPolicy.LocationRefreshDue(active.Count > 0, _fixTime, DateTime.Now)) _ = RefreshLocationAsync(force: false);
     }
@@ -251,6 +259,26 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
         List<string> ids;
         lock (Gate) ids = Widgets.Keys.ToList();
         foreach (var id in ids) Push(id);
+        SyncAlerts();
+    }
+
+    /// <summary>Keeps the prayer notifications scheduled with Windows in step with the location and settings.</summary>
+    static void SyncAlerts()
+    {
+        LocationFix? fix;
+        lock (Gate)
+        {
+            if (Widgets.Count == 0) return;
+            fix = _fix;
+        }
+        if (fix is null) return; // keep what was scheduled for the last known place
+        try
+        {
+            var settings = Store.Load();
+            var tz = LocationResolver.TimeZoneFor(settings);
+            AlertScheduler.Sync(AlertPlanner.Plan(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, CultureInfo.CurrentUICulture));
+        }
+        catch (Exception e) { Log.Write($"Planning notifications failed: {e.Message}"); }
     }
 
     static void Push(string id)
@@ -271,7 +299,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
             if (w.Form.Page is CustomizePage page)
             {
                 template = CustomizeForm.Template(page, rtl);
-                data = CustomizeForm.BuildData(settings, page == CustomizePage.Results ? w.Form.Query : null, windows);
+                data = CustomizeForm.BuildData(settings, page == CustomizePage.Results ? w.Form.Query : null, windows, page == CustomizePage.Settings && AlertScheduler.NotificationsOff);
             }
             else if (fix is null)
             {
