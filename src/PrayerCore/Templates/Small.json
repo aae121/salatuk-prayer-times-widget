@@ -14,7 +14,7 @@
           "columns": [
             {
               "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
-              "items": [ { "type": "Image", "url": "${concat('ms-appx:///Assets/Prayer/', next.icon, '-accent-', if($host.isLightTheme, 'light', 'dark'), '.png')}", "width": "22px", "height": "22px", "altText": "${next.name}" } ]
+              "items": [ { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${next.iconLight}", "width": "22px", "height": "22px", "altText": "${next.name}" }, { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${next.iconDark}", "width": "22px", "height": "22px", "altText": "${next.name}" } ]
             },
             {
               "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",

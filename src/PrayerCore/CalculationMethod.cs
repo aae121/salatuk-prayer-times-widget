@@ -28,10 +28,35 @@ public static class CalculationMethods
     };
 
     /// <summary>The method used by the local authority of the region the time zone belongs to.</summary>
-    public static Method ForTimeZone(TimeZoneInfo tz)
+    public static Method ForTimeZone(TimeZoneInfo tz) => ForLocation(tz, null, null);
+
+    /// <summary>
+    /// The regional method for a time zone, using the coordinates to tell apart countries that share one
+    /// Windows time zone (e.g. "SE Asia Standard Time" covers Thailand and Indonesia; "Arab Standard Time"
+    /// covers Saudi Arabia, Kuwait, Qatar, Bahrain and Yemen).
+    /// </summary>
+    public static Method ForLocation(TimeZoneInfo tz, double? lat, double? lon) => ForIana(ToIana(tz.Id, lat, lon));
+
+    static string ToIana(string id, double? lat, double? lon)
     {
-        string id = tz.Id;
-        if (!id.Contains('/') && TimeZoneInfo.TryConvertWindowsIdToIanaId(id, out var iana)) id = iana;
+        if (id.Contains('/')) return id; // already IANA (non-Windows platforms)
+        if (lat is double la && lon is double lo)
+        {
+            bool In(double latMin, double latMax, double lonMin, double lonMax) => la >= latMin && la <= latMax && lo >= lonMin && lo <= lonMax;
+            switch (id)
+            {
+                case "SE Asia Standard Time" when In(-11.5, 6.5, 94.5, 119.5): return "Asia/Jakarta";
+                case "Arab Standard Time" when In(25.5, 26.4, 50.3, 50.85): return "Asia/Bahrain";
+                case "Arab Standard Time" when In(24.4, 26.2, 50.75, 51.7): return "Asia/Qatar";
+                case "Arab Standard Time" when In(28.5, 30.15, 46.5, 48.5): return "Asia/Kuwait";
+                case "Arab Standard Time" when In(12.0, 17.5, 42.5, 54.0): return "Asia/Aden";
+            }
+        }
+        return TimeZoneInfo.TryConvertWindowsIdToIanaId(id, out var iana) ? iana : id;
+    }
+
+    static Method ForIana(string id)
+    {
         return id switch
         {
             "Africa/Cairo" => Method.Egyptian,
@@ -48,7 +73,7 @@ public static class CalculationMethods
         };
     }
 
-    public static Method Resolve(Method m, TimeZoneInfo tz) => m == Method.Auto ? ForTimeZone(tz) : m;
+    public static Method Resolve(Method m, TimeZoneInfo tz, double lat, double lon) => m == Method.Auto ? ForLocation(tz, lat, lon) : m;
 
     public static string DisplayName(Method m) => m switch
     {

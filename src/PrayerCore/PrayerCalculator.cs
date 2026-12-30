@@ -1,4 +1,4 @@
-﻿namespace PrayerCore;
+namespace PrayerCore;
 
 /// <summary>
 /// Astronomical prayer time calculation (sun declination + equation of time), following the
@@ -12,7 +12,8 @@ public static class PrayerCalculator
 
     public static PrayerDay Compute(DateOnly date, double lat, double lon, TimeZoneInfo tz, Method method, AsrMethod asr)
     {
-        var p = CalculationMethods.Get(CalculationMethods.Resolve(method, tz));
+        var resolved = CalculationMethods.Resolve(method, tz, lat, lon);
+        var p = CalculationMethods.Get(resolved);
         double offset = tz.GetUtcOffset(date.ToDateTime(new TimeOnly(12, 0))).TotalHours;
         double jd = JulianDate(date.Year, date.Month, date.Day) - lon / (15.0 * 24.0);
         double asrFactor = asr == AsrMethod.Hanafi ? 2 : 1;
@@ -39,7 +40,10 @@ public static class PrayerCalculator
         double fajrPortion = p.FajrAngle / 60.0 * night;
         if (double.IsNaN(fajr) || sunrise - fajr > fajrPortion) fajr = sunrise - fajrPortion;
 
-        if (p.IshaMinutesAfterMaghrib is int mins)
+        int? ishaMinutes = p.IshaMinutesAfterMaghrib;
+        if (resolved == Method.UmmAlQura && IsRamadan(date)) ishaMinutes = 120; // official Ramadan rule
+
+        if (ishaMinutes is int mins)
         {
             isha = sunset + mins / 60.0;
         }
@@ -65,6 +69,14 @@ public static class PrayerCalculator
     public static (DateTime Midnight, DateTime LastThird) Night(PrayerDay evening, PrayerDay nextDay) =>
         (evening.Maghrib + (nextDay.Fajr - evening.Maghrib) / 2,
          evening.Isha + (nextDay.Fajr - evening.Isha) * 2 / 3);
+
+    static readonly System.Globalization.UmAlQuraCalendar Hijri = new();
+
+    static bool IsRamadan(DateOnly date)
+    {
+        var d = date.ToDateTime(new TimeOnly(12, 0));
+        return d >= Hijri.MinSupportedDateTime && d <= Hijri.MaxSupportedDateTime && Hijri.GetMonth(d) == 9;
+    }
 
     static double RiseSetTime(double jd, double t, double lat, bool ccw)
     {

@@ -25,6 +25,15 @@ public class LocationResolver(ILocationSource source, SettingsStore store)
         return store.LoadCachedFix();
     }
 
+    /// <summary>The time zone to show times in: the manual city's own zone when one was chosen, else this PC's.</summary>
+    public static TimeZoneInfo TimeZoneFor(WidgetSettings s)
+    {
+        if (s.ManualLat is not null && s.ManualLon is not null && !string.IsNullOrEmpty(s.ManualTimeZoneId)
+            && TimeZoneInfo.TryFindSystemTimeZoneById(s.ManualTimeZoneId, out var tz))
+            return tz;
+        return TimeZoneInfo.Local;
+    }
+
     public static string CoordinateName(double lat, double lon) =>
         string.Format(CultureInfo.InvariantCulture, "{0:F2}°, {1:F2}°", lat, lon);
 }

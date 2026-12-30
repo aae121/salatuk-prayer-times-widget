@@ -1,10 +1,10 @@
-﻿// Generates the prayer icons used by the widget cards.
+// Generates the prayer icons used by the widget cards.
 // Static PNGs for each theme, plus accent-coloured versions for the highlighted "next prayer".
 // Shapes are drawn with signed distance functions on a 24-unit grid for clean anti-aliasing.
 using System.IO.Compression;
 using System.Numerics;
 
-var outDir = args.Length > 0 ? args[0] : Path.Combine("src", "PrayerWidget", "Assets", "Prayer");
+var outDir = args.Length > 0 ? args[0] : Path.Combine("src", "PrayerCore", "Icons");
 Directory.CreateDirectory(outDir);
 
 const int Px = 64;           // output size in pixels (displayed at 20-32 px, so 2x+ for crispness)

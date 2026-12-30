@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 
@@ -12,7 +12,8 @@ public record WidgetSettings(
     bool Use24h = false,
     double? ManualLat = null,
     double? ManualLon = null,
-    string? ManualName = null);
+    string? ManualName = null,
+    string? ManualTimeZoneId = null);
 
 public record LocationFix(double Lat, double Lon, string DisplayName);
 
@@ -45,12 +46,24 @@ public static class CardData
     public static string Build(DateTime nowLocal, LocationFix fix, TimeZoneInfo tz, WidgetSettings s, WidgetSize size)
     {
         var date = DateOnly.FromDateTime(nowLocal);
-        var today = PrayerCalculator.Compute(date, fix.Lat, fix.Lon, tz, s.Method, s.Asr);
-        var tomorrow = PrayerCalculator.Compute(date.AddDays(1), fix.Lat, fix.Lon, tz, s.Method, s.Asr);
+        PrayerDay Day(DateOnly d) => PrayerCalculator.Compute(d, fix.Lat, fix.Lon, tz, s.Method, s.Asr);
+        var today = Day(date);
+        PrayerDay tomorrow;
+        var yesterday = Day(date.AddDays(-1));
+        if (nowLocal < today.Fajr && yesterday.Isha > nowLocal)
+        {
+            // Summer at high latitudes: yesterday's Isha falls after midnight and has not happened yet,
+            // so the prayer day has not moved on with the calendar date.
+            (tomorrow, today, date) = (today, yesterday, date.AddDays(-1));
+        }
+        else
+        {
+            tomorrow = Day(date.AddDays(1));
+        }
 
         // Before Fajr we are still in the night that began yesterday evening.
         var (midnight, lastThird) = nowLocal < today.Fajr
-            ? PrayerCalculator.Night(PrayerCalculator.Compute(date.AddDays(-1), fix.Lat, fix.Lon, tz, s.Method, s.Asr), today)
+            ? PrayerCalculator.Night(Day(date.AddDays(-1)), today)
             : PrayerCalculator.Night(today, tomorrow);
 
         var list = new (string Name, string Icon, DateTime Time, bool CanBeNext)[]
@@ -76,18 +89,32 @@ public static class CardData
             ["shortDate"] = nowLocal.ToString("ddd d MMM", Inv),
             ["hijri"] = HijriDate(nowLocal),
             ["method"] = s.Method == Method.Auto
-                ? $"Automatic · {CalculationMethods.DisplayName(CalculationMethods.ForTimeZone(tz))}"
+                ? $"Automatic · {CalculationMethods.DisplayName(CalculationMethods.ForLocation(tz, fix.Lat, fix.Lon))}"
                 : CalculationMethods.DisplayName(s.Method),
             ["prayers"] = list.Select((p, i) => new
             {
                 name = p.Name, icon = p.Icon, time = Format(p.Time, s.Use24h),
                 isNext = i == nextIdx, isPast = p.Time <= nowLocal,
+                iconLight = Icons.DataUri(p.Icon, i == nextIdx, true), iconDark = Icons.DataUri(p.Icon, i == nextIdx, false),
             }).ToArray(),
-            ["night"] = night.Select(n => new { name = n.Name, icon = n.Icon, time = Format(n.Time, s.Use24h), isPast = n.Time <= nowLocal }).ToArray(),
-            ["next"] = new { name = nextName, icon = nextName.ToLowerInvariant(), time = Format(nextTime, s.Use24h), countdown = Countdown(nextTime - nowLocal) },
+            ["night"] = night.Select(n => new
+            {
+                name = n.Name, icon = n.Icon, time = Format(n.Time, s.Use24h), isPast = n.Time <= nowLocal,
+                iconLight = Icons.DataUri(n.Icon, false, true), iconDark = Icons.DataUri(n.Icon, false, false),
+            }).ToArray(),
+            ["next"] = new
+            {
+                name = nextName, icon = nextName.ToLowerInvariant(), time = Format(nextTime, s.Use24h), countdown = Countdown(nextTime - nowLocal),
+                iconLight = Icons.DataUri(nextName.ToLowerInvariant(), true, true), iconDark = Icons.DataUri(nextName.ToLowerInvariant(), true, false),
+            },
             ["after"] = new { name = afterName, time = Format(afterTime, s.Use24h) },
         };
-        if (size == WidgetSize.Large) data["tomorrowFajr"] = Format(tomorrow.Fajr, s.Use24h);
+        if (size == WidgetSize.Large)
+        {
+            data["tomorrowFajr"] = Format(tomorrow.Fajr, s.Use24h);
+            data["tomorrowFajrIconLight"] = Icons.DataUri("fajr", false, true);
+            data["tomorrowFajrIconDark"] = Icons.DataUri("fajr", false, false);
+        }
 
         return JsonSerializer.Serialize(data);
     }

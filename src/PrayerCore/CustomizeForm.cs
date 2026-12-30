@@ -16,6 +16,9 @@ public static class CustomizeForm
         manualName = s.ManualName ?? "",
         manualLat = s.ManualLat?.ToString(CultureInfo.InvariantCulture) ?? "",
         manualLon = s.ManualLon?.ToString(CultureInfo.InvariantCulture) ?? "",
+        manualTz = s.ManualTimeZoneId ?? "",
+        timeZones = new[] { new { title = "Same as this PC", value = "" } }
+            .Concat(TimeZoneInfo.GetSystemTimeZones().Select(z => new { title = z.DisplayName, value = z.Id })).ToArray(),
         methods = Enum.GetValues<Method>().Select(m => new { title = CalculationMethods.DisplayName(m), value = m.ToString() }).ToArray(),
     });
 
@@ -38,11 +41,14 @@ public static class CustomizeForm
             bool valid = lat is >= -90 and <= 90 && lon is >= -180 and <= 180;
             var name = Str(root, "manualName")?.Trim();
             s = valid
-                ? s with { ManualLat = lat, ManualLon = lon, ManualName = string.IsNullOrEmpty(name) ? null : name }
-                : s with { ManualLat = null, ManualLon = null, ManualName = null };
+                ? s with { ManualLat = lat, ManualLon = lon, ManualName = string.IsNullOrEmpty(name) ? null : name, ManualTimeZoneId = ValidZone(Str(root, "manualTz")) }
+                : s with { ManualLat = null, ManualLon = null, ManualName = null, ManualTimeZoneId = null };
         }
         return s;
     }
+
+    static string? ValidZone(string? id) =>
+        !string.IsNullOrEmpty(id) && TimeZoneInfo.TryFindSystemTimeZoneById(id, out _) ? id : null;
 
     static string? Str(JsonElement root, string name) =>
         root.TryGetProperty(name, out var v) ? v.ValueKind switch

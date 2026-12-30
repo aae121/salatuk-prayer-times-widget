@@ -27,7 +27,6 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
         public bool Customizing;
     }
 
-    static readonly TimeSpan LocationMaxAge = TimeSpan.FromMinutes(30);
     static readonly object Gate = new();
     static readonly Dictionary<string, WidgetState> Widgets = new();
     static readonly SettingsStore Store = new(ApplicationData.Current.LocalFolder.Path);
@@ -35,7 +34,6 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
     static readonly SemaphoreSlim ResolveLock = new(1, 1);
     static LocationFix? _fix;
     static DateTime _fixTime = DateTime.MinValue;
-    static DateOnly _lastDate = DateOnly.FromDateTime(DateTime.Now);
     static Timer? _timer;
     static bool _recovered;
 
@@ -118,7 +116,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
             w.Size = ctx.Size;
         }
         Push(ctx.Id);
-        if (DateTime.Now - _fixTime > LocationMaxAge) _ = RefreshLocationAsync(force: false);
+        if (RefreshPolicy.LocationRefreshDue(true, _fixTime, DateTime.Now)) _ = RefreshLocationAsync(force: false);
     }
 
     public void Deactivate(string widgetId)
@@ -142,16 +140,11 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
 
     static void Tick()
     {
-        var today = DateOnly.FromDateTime(DateTime.Now);
-        if (today != _lastDate || DateTime.Now - _fixTime > LocationMaxAge)
-        {
-            _lastDate = today;
-            _ = RefreshLocationAsync(force: false);
-            return; // the refresh pushes when done
-        }
         List<string> active;
         lock (Gate) active = Widgets.Values.Where(w => w.Active).Select(w => w.Id).ToList();
         foreach (var id in active) Push(id);
+        // Location is looked up only while a widget is on screen; the refresh pushes again when done.
+        if (RefreshPolicy.LocationRefreshDue(active.Count > 0, _fixTime, DateTime.Now)) _ = RefreshLocationAsync(force: false);
     }
 
     static async Task RefreshLocationAsync(bool force)
@@ -159,7 +152,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
         if (!await ResolveLock.WaitAsync(0)) return; // a refresh is already running
         try
         {
-            if (force || DateTime.Now - _fixTime > LocationMaxAge)
+            if (force || DateTime.Now - _fixTime > RefreshPolicy.LocationMaxAge)
             {
                 TimeZoneInfo.ClearCachedData(); // pick up time zone changes when travelling
                 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
@@ -210,7 +203,8 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
             {
                 var size = Map(w.Size);
                 template = CardTemplates.Get(size, hasLocation: true);
-                data = CardData.Build(DateTime.Now, fix, TimeZoneInfo.Local, settings, size);
+                var tz = LocationResolver.TimeZoneFor(settings);
+                data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size);
             }
             WidgetManager.GetDefault().UpdateWidget(new WidgetUpdateRequestOptions(id) { Template = template, Data = data });
         }

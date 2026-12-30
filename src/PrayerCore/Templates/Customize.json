@@ -25,6 +25,10 @@
       ]
     },
     {
+      "type": "Input.ChoiceSet", "id": "manualTz", "label": "Time zone for this city", "style": "compact", "value": "${manualTz}",
+      "choices": [ { "$data": "${timeZones}", "title": "${title}", "value": "${value}" } ]
+    },
+    {
       "type": "ActionSet",
       "actions": [
         { "type": "Action.Execute", "title": "Save", "verb": "saveSettings", "style": "positive" },
