@@ -12,12 +12,13 @@ It works offline, matches your Windows theme and accent colour, and speaks Engli
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![Windows App SDK](https://img.shields.io/badge/Windows%20App%20SDK-2.7-0067C0)
 ![Adaptive Cards](https://img.shields.io/badge/Adaptive%20Cards-1.6-5C2D91)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
 <br>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/sizes-dark.png">
-  <img src="docs/images/sizes-light.png" alt="The widget in small, medium and large sizes" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aae121/prayer-times-widget/main/docs/images/sizes-dark.png">
+  <img src="https://raw.githubusercontent.com/aae121/prayer-times-widget/main/docs/images/sizes-light.png" alt="The widget in small, medium and large sizes" width="900">
 </picture>
 
 <sub>The screenshots follow your GitHub theme. Switch between light and dark to see both.</sub>
@@ -59,6 +60,7 @@ Prayer times are calculated on your PC. City names come from a built-in list, so
 - [Develop](#develop)
 - [FAQ](#faq)
 - [Credits](#credits)
+- [License](#license)
 
 ## See it
 
@@ -69,8 +71,8 @@ Prayer times are calculated on your PC. City names come from a built-in list, so
 The bar, the marker beside the next prayer and its icon take your Windows accent colour. Pick **Neutral** in the settings for no colour at all (last card).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/colours-dark.png">
-  <img src="docs/images/colours-light.png" alt="The medium widget in blue, green, orange and purple accents, and in Neutral">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aae121/prayer-times-widget/main/docs/images/colours-dark.png">
+  <img src="https://raw.githubusercontent.com/aae121/prayer-times-widget/main/docs/images/colours-light.png" alt="The medium widget in blue, green, orange and purple accents, and in Neutral">
 </picture>
 
 </details>
@@ -82,8 +84,8 @@ The bar, the marker beside the next prayer and its icon take your Windows accent
 Arabic prayer names, Arabic-Indic digits, Arabic city and country names, and a right-to-left layout. By default the widget uses your Windows display language.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/arabic-dark.png">
-  <img src="docs/images/arabic-light.png" alt="The widget in Arabic, in small, medium and large sizes">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aae121/prayer-times-widget/main/docs/images/arabic-dark.png">
+  <img src="https://raw.githubusercontent.com/aae121/prayer-times-widget/main/docs/images/arabic-light.png" alt="The widget in Arabic, in small, medium and large sizes">
 </picture>
 
 </details>
@@ -95,8 +97,8 @@ Arabic prayer names, Arabic-Indic digits, Arabic city and country names, and a r
 Open them from the widget's **⋯ → Customize** menu, or by tapping the method line at the bottom of the large widget. Search for a city by name and pick it from the list.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
-  <img src="docs/images/settings-light.png" alt="The settings page, the location page and city search results">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aae121/prayer-times-widget/main/docs/images/settings-dark.png">
+  <img src="https://raw.githubusercontent.com/aae121/prayer-times-widget/main/docs/images/settings-light.png" alt="The settings page, the location page and city search results">
 </picture>
 
 </details>
@@ -355,3 +357,7 @@ No. Your location is read from Windows and used only on your PC. City names come
 ## Credits
 
 - City names: [GeoNames](https://www.geonames.org/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## License
+
+[MIT](LICENSE). The city list keeps its own licence (CC BY 4.0, see above).
