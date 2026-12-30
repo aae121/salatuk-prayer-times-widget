@@ -3,16 +3,17 @@
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
   "version": "1.6",
   "body": [
+    { "type": "Container", "rtl": false, "items": [
     {
       "type": "ColumnSet",
       "columns": [
         {
           "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
-          "items": [ { "type": "TextBlock", "text": "Pick a city", "weight": "Bolder", "size": "Medium", "wrap": false } ]
+          "items": [ { "type": "TextBlock", "text": "${t.pickCity}", "weight": "Bolder", "size": "Medium", "wrap": false } ]
         },
         {
           "type": "Column", "width": "auto",
-          "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "Back", "verb": "openLocation", "associatedInputs": "none" } ] } ]
+          "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "${t.back}", "verb": "openLocation", "associatedInputs": "none" } ] } ]
         }
       ]
     },
@@ -21,7 +22,7 @@
       "$data": "${results}",
       "separator": true,
       "spacing": "Small",
-      "selectAction": { "type": "Action.Execute", "verb": "pickCity", "data": { "city": "${id}" }, "tooltip": "Use ${name}", "associatedInputs": "none" },
+      "selectAction": { "type": "Action.Execute", "verb": "pickCity", "data": { "city": "${id}" }, "tooltip": "${name}", "associatedInputs": "none" },
       "items": [
         { "type": "TextBlock", "text": "${name}", "weight": "Bolder", "wrap": false },
         { "type": "TextBlock", "text": "${detail}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": false }
@@ -30,9 +31,10 @@
     {
       "type": "TextBlock",
       "$when": "${!hasResults}",
-      "text": "No cities match \u201c${query}\u201d. Check the spelling, or try a nearby bigger city.",
+      "text": "${noMatch}",
       "wrap": true,
       "spacing": "Medium"
     }
+  ] }
   ]
 }

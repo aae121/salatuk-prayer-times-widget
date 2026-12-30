@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
 using Microsoft.Windows.Widgets.Providers;
 using PrayerCore;
@@ -40,12 +41,14 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
     static DateTime _fixTime = DateTime.MinValue;
     static Timer? _timer;
     static bool _recovered;
+    static DateTime? _hostConnectedAt; // a later connection than the board's own: the Customize dialog opening
 
     public WidgetProvider()
     {
         lock (Gate)
         {
-            if (_recovered) return;
+            // The host makes one provider per connection; the first is the board, later ones are dialogs.
+            if (_recovered) { _hostConnectedAt = DateTime.Now; return; }
             _recovered = true;
             _fix = Store.LoadCachedFix();
             try
@@ -138,6 +141,13 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
             if (!Widgets.TryGetValue(ctx.Id, out var w)) Widgets[ctx.Id] = w = new WidgetState(ctx.Id, ctx.Size, true);
             w.Active = true;
             w.Size = ctx.Size;
+            // Customize on a Large widget: no size change, but a new connection and the widget shown again at once.
+            if (CustomizeSession.OpensOnShow(_hostConnectedAt, DateTime.Now, w.Pinned, w.SessionFrom))
+            {
+                (w.SessionFrom, w.Form, w.FormTouched) = (w.Pinned, new(CustomizePage.Settings), DateTime.Now);
+                Log.Write($"Customize dialog Started (Large) for {ctx.Id}");
+            }
+            _hostConnectedAt = null;
         }
         Push(ctx.Id);
         if (RefreshPolicy.LocationRefreshDue(true, _fixTime, DateTime.Now)) _ = RefreshLocationAsync(force: false);
@@ -148,7 +158,16 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
         Log.Write($"Deactivate {widgetId}");
         lock (Gate)
         {
-            if (Widgets.TryGetValue(widgetId, out var w)) w.Active = false;
+            if (Widgets.TryGetValue(widgetId, out var w))
+            {
+                w.Active = false;
+                if (CustomizeSession.EndsOnHide(w.SessionFrom))
+                {
+                    (w.SessionFrom, w.Form) = (null, new());
+                    w.LastPushed = null; // the card goes back when the board shows it
+                    Log.Write($"Customize dialog Ended (Large) for {widgetId}");
+                }
+            }
         }
     }
 
@@ -245,23 +264,25 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
         try
         {
             var settings = Store.Load();
+            var windows = CultureInfo.CurrentUICulture; // the Windows display language, for Language = Automatic
+            bool rtl = Texts.For(settings.Language, windows).Rtl;
             string template, data;
             if (w.Form.Page is CustomizePage page)
             {
-                template = CustomizeForm.Template(page);
-                data = CustomizeForm.BuildData(settings, page == CustomizePage.Results ? w.Form.Query : null);
+                template = CustomizeForm.Template(page, rtl);
+                data = CustomizeForm.BuildData(settings, page == CustomizePage.Results ? w.Form.Query : null, windows);
             }
             else if (fix is null)
             {
-                template = CardTemplates.Get(CoreSize.Medium, hasLocation: false);
-                data = CardData.BuildNoLocation();
+                template = CardTemplates.Get(CoreSize.Medium, hasLocation: false, rtl);
+                data = CardData.BuildNoLocation(settings, windows);
             }
             else
             {
                 var size = Map(w.Size);
-                template = CardTemplates.Get(size, hasLocation: true);
+                template = CardTemplates.Get(size, hasLocation: true, rtl);
                 var tz = LocationResolver.TimeZoneFor(settings);
-                data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size);
+                data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size, windows);
             }
             WidgetManager.GetDefault().UpdateWidget(new WidgetUpdateRequestOptions(id) { Template = template, Data = data });
             string kind = w.Form.Page is CustomizePage shown ? shown.ToString() : fix is null ? "NoLocation" : Map(w.Size).ToString();

@@ -3,6 +3,7 @@
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
   "version": "1.6",
   "body": [
+    { "type": "Container", "rtl": false, "items": [
     {
       "type": "ColumnSet",
       "columns": [
@@ -15,8 +16,8 @@
         },
         {
           "type": "Column", "width": "auto",
-          "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "Refresh location" },
-          "items": [ { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${refreshIconLight}", "width": "18px", "height": "18px", "altText": "Refresh location" }, { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${refreshIconDark}", "width": "18px", "height": "18px", "altText": "Refresh location" } ]
+          "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "${t.refresh}" },
+          "items": [ { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${refreshIconLight}", "width": "18px", "height": "18px", "altText": "${t.refresh}" }, { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${refreshIconDark}", "width": "18px", "height": "18px", "altText": "${t.refresh}" } ]
         }
       ]
     },
@@ -34,7 +35,7 @@
             {
               "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
               "items": [
-                { "type": "TextBlock", "text": "Next · ${next.name}", "size": "Small", "weight": "Bolder", "color": "Accent", "wrap": false },
+                { "type": "TextBlock", "text": "${t.nextShort} · ${next.name}", "size": "Small", "weight": "Bolder", "color": "Accent", "wrap": false },
                 { "type": "TextBlock", "text": "${next.time}", "size": "Large", "weight": "Bolder", "spacing": "None", "wrap": false }
               ]
             },
@@ -80,5 +81,6 @@
         }
       ]
     }
+  ] }
   ]
 }

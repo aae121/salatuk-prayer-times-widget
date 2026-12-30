@@ -3,16 +3,17 @@
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
   "version": "1.6",
   "body": [
+    { "type": "Container", "rtl": false, "items": [
     {
       "type": "ColumnSet",
       "columns": [
         {
           "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
-          "items": [ { "type": "TextBlock", "text": "Location", "weight": "Bolder", "size": "Medium", "wrap": false } ]
+          "items": [ { "type": "TextBlock", "text": "${t.location}", "weight": "Bolder", "size": "Medium", "wrap": false } ]
         },
         {
           "type": "Column", "width": "auto",
-          "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "Back", "verb": "openSettings", "associatedInputs": "none" } ] } ]
+          "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "${t.back}", "verb": "openSettings", "associatedInputs": "none" } ] } ]
         }
       ]
     },
@@ -23,19 +24,20 @@
       "columns": [
         {
           "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
-          "items": [ { "type": "Input.Text", "id": "query", "placeholder": "Type a city, e.g. Makkah", "label": "Find a city" } ]
+          "items": [ { "type": "Input.Text", "id": "query", "placeholder": "${t.placeholder}", "label": "${t.findACity}" } ]
         },
         {
           "type": "Column", "width": "auto", "verticalContentAlignment": "Bottom",
-          "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "Search", "verb": "searchCity", "style": "positive" } ] } ]
+          "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "${t.search}", "verb": "searchCity", "style": "positive" } ] } ]
         }
       ]
     },
     {
       "type": "ActionSet",
       "spacing": "Small",
-      "actions": [ { "type": "Action.Execute", "title": "Use this device's location", "verb": "useDevice", "associatedInputs": "none" } ]
+      "actions": [ { "type": "Action.Execute", "title": "${t.useDevice}", "verb": "useDevice", "associatedInputs": "none" } ]
     },
-    { "type": "TextBlock", "text": "City names: GeoNames, CC BY 4.0", "size": "Small", "isSubtle": true, "wrap": false, "spacing": "Small" }
+    { "type": "TextBlock", "text": "${t.credit}", "size": "Small", "isSubtle": true, "wrap": false, "spacing": "Small" }
+  ] }
   ]
 }

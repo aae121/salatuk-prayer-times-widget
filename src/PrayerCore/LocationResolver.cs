@@ -35,7 +35,8 @@ public class LocationResolver(ILocationSource source, SettingsStore store)
     }
 
     /// <summary>The nearest city's name, or the coordinates when no city is close.</summary>
-    public static string NameFor(double lat, double lon) => CityFinder.Name(lat, lon) ?? CoordinateName(lat, lon);
+    public static string NameFor(double lat, double lon, UiLanguage language = UiLanguage.English) =>
+        CityFinder.Name(lat, lon, language) ?? CoordinateName(lat, lon);
 
     public static string CoordinateName(double lat, double lon) =>
         string.Format(CultureInfo.InvariantCulture, "{0:F2}°, {1:F2}°", lat, lon);

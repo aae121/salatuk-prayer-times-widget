@@ -75,7 +75,21 @@ public static class CalculationMethods
 
     public static Method Resolve(Method m, TimeZoneInfo tz, double lat, double lon) => m == Method.Auto ? ForLocation(tz, lat, lon) : m;
 
-    public static string DisplayName(Method m) => m switch
+    public static string DisplayName(Method m, UiLanguage language = UiLanguage.English) => language == UiLanguage.Arabic ? m switch
+    {
+        Method.Auto => "تلقائي (الطريقة الرسمية للمنطقة)",
+        Method.Egyptian => "الهيئة المصرية العامة للمساحة",
+        Method.UmmAlQura => "أم القرى (مكة)",
+        Method.MuslimWorldLeague => "رابطة العالم الإسلامي",
+        Method.Isna => "الجمعية الإسلامية لأمريكا الشمالية",
+        Method.Dubai => "دبي",
+        Method.Karachi => "جامعة العلوم الإسلامية بكراتشي",
+        Method.Kuwait => "الكويت",
+        Method.Qatar => "قطر",
+        Method.Singapore => "سنغافورة / إندونيسيا",
+        Method.Turkey => "رئاسة الشؤون الدينية (تركيا)",
+        _ => m.ToString(),
+    } : m switch
     {
         Method.Auto => "Automatic (official method for the area)",
         Method.Egyptian => "Egyptian General Authority",

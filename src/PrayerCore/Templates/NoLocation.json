@@ -4,20 +4,22 @@
   "version": "1.6",
   "verticalContentAlignment": "Center",
   "body": [
+    { "type": "Container", "rtl": false, "items": [
     { "type": "TextBlock", "text": "${message}", "wrap": true, "horizontalAlignment": "Center" },
     {
       "type": "ActionSet",
       "horizontalAlignment": "Center",
       "actions": [
-        { "type": "Action.Execute", "title": "Open location settings", "verb": "openLocationSettings" },
-        { "type": "Action.Execute", "title": "Try again", "verb": "refresh" }
+        { "type": "Action.Execute", "title": "${t.openLocationSettings}", "verb": "openLocationSettings" },
+        { "type": "Action.Execute", "title": "${t.tryAgain}", "verb": "refresh" }
       ]
     },
     {
       "type": "ActionSet",
       "horizontalAlignment": "Center",
       "spacing": "Small",
-      "actions": [ { "type": "Action.Execute", "title": "Set a city instead", "verb": "openLocation", "associatedInputs": "none" } ]
+      "actions": [ { "type": "Action.Execute", "title": "${t.setCity}", "verb": "openLocation", "associatedInputs": "none" } ]
     }
+  ] }
   ]
 }

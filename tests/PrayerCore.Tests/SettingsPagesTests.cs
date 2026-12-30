@@ -134,7 +134,7 @@ public class SettingsPagesTests
     public void Settings_page_has_method_asr_and_clock_with_save_location_cancel()
     {
         var t = CustomizeForm.Template(CustomizePage.Settings);
-        Assert.Equal(["asr", "location", "method", "use24h"], InputIds(t));
+        Assert.Equal(["asr", "language", "location", "method", "use24h"], InputIds(t));
         Assert.Equal(["cancelCustomize", "openLocation", "saveSettings"], Verbs(t));
         Assert.Equal("none", AssociatedInputs(t, "cancelCustomize"));
     }
@@ -147,7 +147,8 @@ public class SettingsPagesTests
         Assert.Equal(["openSettings", "searchCity", "useDevice"], Verbs(t));
         Assert.Equal("none", AssociatedInputs(t, "openSettings"));
         Assert.Equal("none", AssociatedInputs(t, "useDevice"));
-        Assert.Contains("GeoNames", t);
+        Assert.Contains("${t.credit}", t); // the GeoNames credit (CC BY 4.0) shows in every language
+        Assert.All(new[] { Texts.English, Texts.Arabic }, tx => Assert.Contains("GeoNames", tx["credit"]));
     }
 
     [Fact]

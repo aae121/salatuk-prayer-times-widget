@@ -3,6 +3,7 @@
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
   "version": "1.6",
   "body": [
+    { "type": "Container", "rtl": false, "items": [
     {
       "type": "ColumnSet",
       "columns": [
@@ -15,8 +16,8 @@
         },
         {
           "type": "Column", "width": "auto",
-          "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "Refresh location" },
-          "items": [ { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${refreshIconLight}", "width": "18px", "height": "18px", "altText": "Refresh location" }, { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${refreshIconDark}", "width": "18px", "height": "18px", "altText": "Refresh location" } ]
+          "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "${t.refresh}" },
+          "items": [ { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${refreshIconLight}", "width": "18px", "height": "18px", "altText": "${t.refresh}" }, { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${refreshIconDark}", "width": "18px", "height": "18px", "altText": "${t.refresh}" } ]
         }
       ]
     },
@@ -34,7 +35,7 @@
             {
               "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
               "items": [
-                { "type": "TextBlock", "text": "Next prayer", "size": "Small", "isSubtle": true, "wrap": false },
+                { "type": "TextBlock", "text": "${t.nextPrayer}", "size": "Small", "isSubtle": true, "wrap": false },
                 { "type": "TextBlock", "text": "${next.name}", "size": "Large", "weight": "Bolder", "color": "Accent", "spacing": "None", "wrap": false }
               ]
             },
@@ -98,14 +99,15 @@
           "columns": [
             {
               "type": "Column", "width": "auto", "verticalContentAlignment": "Center",
-              "items": [ { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${tomorrowFajrIconLight}", "width": "20px", "height": "20px", "altText": "Tomorrow's Fajr" }, { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${tomorrowFajrIconDark}", "width": "20px", "height": "20px", "altText": "Tomorrow's Fajr" } ]
+              "items": [ { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${tomorrowFajrIconLight}", "width": "20px", "height": "20px", "altText": "${t.tomorrowFajr}" }, { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${tomorrowFajrIconDark}", "width": "20px", "height": "20px", "altText": "${t.tomorrowFajr}" } ]
             },
-            { "type": "Column", "width": "stretch", "verticalContentAlignment": "Center", "items": [ { "type": "TextBlock", "text": "Tomorrow's Fajr", "isSubtle": true } ] },
+            { "type": "Column", "width": "stretch", "verticalContentAlignment": "Center", "items": [ { "type": "TextBlock", "text": "${t.tomorrowFajr}", "isSubtle": true } ] },
             { "type": "Column", "width": "auto", "verticalContentAlignment": "Center", "items": [ { "type": "TextBlock", "text": "${tomorrowFajr}", "isSubtle": true } ] }
           ]
         }
       ]
     },
-    { "type": "Container", "spacing": "Small", "selectAction": { "type": "Action.Execute", "verb": "openSettings", "tooltip": "Change settings" }, "items": [ { "type": "TextBlock", "text": "${method} · Settings", "size": "Small", "isSubtle": true, "wrap": true } ] }
+    { "type": "Container", "spacing": "Small", "selectAction": { "type": "Action.Execute", "verb": "openSettings", "tooltip": "${t.changeSettings}" }, "items": [ { "type": "TextBlock", "text": "${method} · ${t.settings}", "size": "Small", "isSubtle": true, "wrap": true } ] }
+  ] }
   ]
 }

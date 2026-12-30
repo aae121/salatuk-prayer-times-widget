@@ -1,13 +1,18 @@
 using System.Globalization;
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace PrayerCore;
 
 /// <summary>A city from the built-in list. Id is its position in the list, stable for one build.</summary>
-public record CityMatch(int Id, string Name, string Country, double Lat, double Lon, string TimeZone, long Population)
+public record CityMatch(int Id, string Name, string Country, double Lat, double Lon, string TimeZone, long Population, string CountryCode = "", string? ArabicName = null)
 {
     public string DisplayName => $"{Name}, {Country}";
+
+    public string DisplayNameIn(UiLanguage language) => language == UiLanguage.Arabic
+        ? string.Format(Texts.Arabic["cityCountry"], ArabicName ?? Name, CityFinder.CountryName(CountryCode, UiLanguage.Arabic))
+        : DisplayName;
 }
 
 /// <summary>
@@ -22,11 +27,12 @@ public static class CityFinder
     const double KmPerDegree = 111.195;
 
     // Keys: normalized search names; the first Primary of them are the real name (and its plain-letter form).
-    sealed record City(string Name, string CountryCode, double Lat, double Lon, long Population, string TimeZone, string[] Keys, int Primary);
+    sealed record City(string Name, string CountryCode, double Lat, double Lon, long Population, string TimeZone, string[] Keys, int Primary, string? ArabicName);
 
     static readonly Lazy<City[]> Cities = new(Load);
 
-    public static string? Name(double lat, double lon)
+    /// <summary>"City, Country" for the nearest listed city ("Near ..." from 30 km), or null beyond 100 km.</summary>
+    public static string? Name(double lat, double lon, UiLanguage language = UiLanguage.English)
     {
         City? best = null;
         double bestKm = double.MaxValue;
@@ -37,8 +43,10 @@ public static class CityFinder
             if (km < bestKm) (best, bestKm) = (c, km);
         }
         if (best is null || bestKm > MaxKm) return null;
-        string name = $"{best.Name}, {CountryName(best.CountryCode)}";
-        return bestKm > NearKm ? "Near " + name : name;
+        var texts = language == UiLanguage.Arabic ? Texts.Arabic : Texts.English;
+        string city = language == UiLanguage.Arabic ? best.ArabicName ?? best.Name : best.Name;
+        string name = string.Format(texts["cityCountry"], city, CountryName(best.CountryCode, language));
+        return bestKm > NearKm ? string.Format(texts["near"], name) : name;
     }
 
     /// <summary>
@@ -78,7 +86,7 @@ public static class CityFinder
     static CityMatch Match(int id)
     {
         var c = Cities.Value[id];
-        return new CityMatch(id, c.Name, CountryName(c.CountryCode), c.Lat, c.Lon, c.TimeZone, c.Population);
+        return new CityMatch(id, c.Name, CountryName(c.CountryCode), c.Lat, c.Lon, c.TimeZone, c.Population, c.CountryCode, c.ArabicName);
     }
 
     /// <summary>Great-circle distance (haversine); correct across the date line.</summary>
@@ -112,11 +120,55 @@ public static class CityFinder
         return sb.ToString().TrimEnd();
     }
 
-    static string CountryName(string code)
+    internal static string CountryName(string code, UiLanguage language = UiLanguage.English)
     {
+        if (language == UiLanguage.Arabic && ArabicCountry(code) is { } ar) return ar;
         try { return new RegionInfo(code).EnglishName; }
         catch (ArgumentException) { return code; }
     }
+
+    // Shorter than the formal names, for a narrow card.
+    static readonly Dictionary<string, string> ShortArabicCountries = new()
+    {
+        ["SA"] = "السعودية", ["AE"] = "الإمارات",
+    };
+    static readonly Dictionary<string, string?> ArabicCountries = new();
+
+    /// <summary>The country's Arabic name from Windows' own ICU library (in every Windows 10 1903+), or null.</summary>
+    static string? ArabicCountry(string code)
+    {
+        if (ShortArabicCountries.TryGetValue(code, out var known)) return known;
+        lock (ArabicCountries)
+        {
+            if (ArabicCountries.TryGetValue(code, out var cached)) return cached;
+            string? name = null;
+            try
+            {
+                var buf = new char[128];
+                int status = 0;
+                int len = uloc_getDisplayCountry("und_" + code, "ar", buf, buf.Length, ref status);
+                if (status <= 0 && len > 0 && len < buf.Length) name = new string(buf, 0, len);
+                if (name == code) name = null; // ICU echoes codes it does not know
+            }
+            catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+            return ArabicCountries[code] = name;
+        }
+    }
+
+    [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode)]
+    static extern int uloc_getDisplayCountry([MarshalAs(UnmanagedType.LPStr)] string locale, [MarshalAs(UnmanagedType.LPStr)] string displayLocale,
+        [Out] char[] country, int capacity, ref int status);
+
+    /// <summary>
+    /// The Arabic name among a city's Arabic-script names, which also hold Persian, Urdu and Kurdish spellings:
+    /// standard Arabic letters only, then names with "ال" first, then the shortest, then those ending in ة or ي.
+    /// </summary>
+    internal static string? PickArabic(IEnumerable<string> names) => names
+        .Where(n => n.Length > 0 && n.All(ch => ch is (>= '\u0621' and <= '\u063A') or (>= '\u0641' and <= '\u064A') or ' ' or '-'))
+        .OrderBy(n => n.StartsWith("ال", StringComparison.Ordinal) ? 0 : 1)
+        .ThenBy(n => n.Length)
+        .ThenBy(n => n.EndsWith('ة') || n.EndsWith('ي') ? 0 : 1)
+        .FirstOrDefault();
 
     static City[] Load()
     {
@@ -131,11 +183,12 @@ public static class CityFinder
             var f = line.Split('\t');
             if (f.Length < 8) continue;
             var primary = new[] { f[0], f[1] }.Where(k => k.Length > 0).Select(Normalize).Where(k => k.Length > 0).Distinct().ToArray();
-            var others = f[7].Split('|').Where(k => k.Length > 0).Select(Normalize).Where(k => k.Length > 0 && !primary.Contains(k));
+            var alternates = f[7].Split('|');
+            var others = alternates.Where(k => k.Length > 0).Select(Normalize).Where(k => k.Length > 0 && !primary.Contains(k));
             var keys = primary.Concat(others).Distinct().ToArray();
             list.Add(new City(f[0], f[2],
                 double.Parse(f[3], CultureInfo.InvariantCulture), double.Parse(f[4], CultureInfo.InvariantCulture),
-                long.Parse(f[5], CultureInfo.InvariantCulture), f[6], keys, primary.Length));
+                long.Parse(f[5], CultureInfo.InvariantCulture), f[6], keys, primary.Length, PickArabic(alternates)));
         }
         return [.. list];
     }

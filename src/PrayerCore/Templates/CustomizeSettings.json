@@ -4,67 +4,77 @@
   "version": "1.6",
   "body": [
     {
-      "type": "ColumnSet",
-      "columns": [
+      "type": "Container",
+      "rtl": false,
+      "items": [
         {
-          "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
-          "items": [ { "type": "TextBlock", "text": "Settings", "weight": "Bolder", "size": "Medium", "wrap": false } ]
-        },
-        {
-          "type": "Column", "width": "auto",
-          "items": [
+          "type": "ColumnSet",
+          "columns": [
             {
-              "type": "ActionSet",
-              "actions": [
-                { "type": "Action.Execute", "title": "Save", "verb": "saveSettings", "style": "positive" },
-                { "type": "Action.Execute", "title": "Cancel", "verb": "cancelCustomize", "associatedInputs": "none" }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "ColumnSet",
-      "spacing": "Small",
-      "columns": [
-        {
-          "type": "Column", "width": "stretch",
-          "items": [
+              "type": "Column", "width": "stretch", "verticalContentAlignment": "Center",
+              "items": [ { "type": "TextBlock", "text": "${t.settings}", "weight": "Bolder", "size": "Medium", "wrap": false } ]
+            },
             {
-              "type": "Input.ChoiceSet", "id": "location", "label": "Location", "style": "compact", "value": "${location}",
-              "choices": [ { "$data": "${locations}", "title": "${title}", "value": "${value}" } ]
-            }
-          ]
-        },
-        {
-          "type": "Column", "width": "auto", "verticalContentAlignment": "Bottom",
-          "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "Find city", "verb": "openLocation", "tooltip": "Search for a city" } ] } ]
-        }
-      ]
-    },
-    {
-      "type": "Input.ChoiceSet", "id": "method", "label": "Calculation method", "style": "compact", "value": "${method}",
-      "choices": [ { "$data": "${methods}", "title": "${title}", "value": "${value}" } ]
-    },
-    {
-      "type": "ColumnSet",
-      "columns": [
-        {
-          "type": "Column", "width": "stretch",
-          "items": [
-            {
-              "type": "Input.ChoiceSet", "id": "asr", "label": "Asr time", "style": "compact", "value": "${asr}",
-              "choices": [
-                { "title": "Standard (Shafi, Maliki, Hanbali)", "value": "Standard" },
-                { "title": "Hanafi", "value": "Hanafi" }
+              "type": "Column", "width": "auto",
+              "items": [
+                {
+                  "type": "ActionSet",
+                  "actions": [
+                    { "type": "Action.Execute", "title": "${t.save}", "verb": "saveSettings", "style": "positive" },
+                    { "type": "Action.Execute", "title": "${t.cancel}", "verb": "cancelCustomize", "associatedInputs": "none" }
+                  ]
+                }
               ]
             }
           ]
         },
         {
-          "type": "Column", "width": "auto", "verticalContentAlignment": "Bottom",
-          "items": [ { "type": "Input.Toggle", "id": "use24h", "title": "24-hour", "value": "${use24h}", "valueOn": "true", "valueOff": "false" } ]
+          "type": "ColumnSet",
+          "spacing": "Small",
+          "columns": [
+            {
+              "type": "Column", "width": "stretch",
+              "items": [
+                {
+                  "type": "Input.ChoiceSet", "id": "location", "label": "${t.location}", "style": "compact", "value": "${location}",
+                  "choices": [ { "$data": "${locations}", "title": "${title}", "value": "${value}" } ]
+                }
+              ]
+            },
+            {
+              "type": "Column", "width": "auto", "verticalContentAlignment": "Bottom",
+              "items": [ { "type": "ActionSet", "actions": [ { "type": "Action.Execute", "title": "${t.findCity}", "verb": "openLocation", "tooltip": "${t.findCityTip}" } ] } ]
+            }
+          ]
+        },
+        {
+          "type": "Input.ChoiceSet", "id": "method", "label": "${t.calcMethod}", "style": "compact", "value": "${method}",
+          "choices": [ { "$data": "${methods}", "title": "${title}", "value": "${value}" } ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column", "width": "stretch",
+              "items": [
+                {
+                  "type": "Input.ChoiceSet", "id": "asr", "label": "${t.asrTime}", "style": "compact", "value": "${asr}",
+                  "choices": [
+                    { "title": "${t.asrStandard}", "value": "Standard" },
+                    { "title": "${t.asrHanafi}", "value": "Hanafi" }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Column", "width": "auto", "verticalContentAlignment": "Bottom",
+              "items": [ { "type": "Input.Toggle", "id": "use24h", "title": "${t.hour24}", "value": "${use24h}", "valueOn": "true", "valueOff": "false" } ]
+            }
+          ]
+        },
+        {
+          "type": "Input.ChoiceSet", "id": "language", "label": "${t.language}", "style": "compact", "value": "${language}",
+          "choices": [ { "$data": "${languages}", "title": "${title}", "value": "${value}" } ]
         }
       ]
     }

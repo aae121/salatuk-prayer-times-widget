@@ -56,4 +56,33 @@ public class CustomizeSessionTests
         var r = CustomizeSession.OnSizeChanged(WidgetSize.Medium, WidgetSize.Medium, WidgetSize.Large, shownOnBoard: true);
         Assert.Equal((WidgetSize.Medium, (WidgetSize?)WidgetSize.Medium, SessionChange.None), (r.Pinned, r.SessionFrom, r.Change));
     }
+
+    // Customize on a widget already at Large changes no size. The host opens a new connection, hides the widget
+    // and shows it again in the dialog within a second; the next hide is the dialog closing. (provider.log 23:33-23:35)
+    static readonly DateTime T0 = new(2026, 12, 30, 23, 33, 37);
+
+    [Fact]
+    public void Large_widget_shown_right_after_a_new_host_connection_opens_settings() =>
+        Assert.True(CustomizeSession.OpensOnShow(hostConnectedAt: T0, now: T0.AddMilliseconds(300), WidgetSize.Large, sessionFrom: null));
+
+    [Fact]
+    public void Large_widget_shown_without_a_new_connection_is_just_the_board_opening()
+    {
+        Assert.False(CustomizeSession.OpensOnShow(hostConnectedAt: null, now: T0, WidgetSize.Large, sessionFrom: null));
+        Assert.False(CustomizeSession.OpensOnShow(hostConnectedAt: T0, now: T0.AddSeconds(10), WidgetSize.Large, sessionFrom: null));
+    }
+
+    [Theory]
+    [InlineData(WidgetSize.Medium)]
+    [InlineData(WidgetSize.Small)]
+    public void Smaller_widgets_use_the_size_change_instead(WidgetSize pinned) =>
+        Assert.False(CustomizeSession.OpensOnShow(T0, T0.AddMilliseconds(300), pinned, sessionFrom: null));
+
+    [Fact]
+    public void Hiding_closes_the_Large_dialog_but_not_the_smaller_sizes_one()
+    {
+        Assert.True(CustomizeSession.EndsOnHide(sessionFrom: WidgetSize.Large));
+        Assert.False(CustomizeSession.EndsOnHide(sessionFrom: WidgetSize.Medium)); // ends when the size changes back
+        Assert.False(CustomizeSession.EndsOnHide(sessionFrom: null));
+    }
 }

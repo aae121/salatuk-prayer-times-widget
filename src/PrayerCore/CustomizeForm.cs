@@ -14,7 +14,7 @@ public static class CustomizeForm
 {
     public const int MaxResults = 4; // what fits a medium card
 
-    public static string Template(CustomizePage page) => CardTemplates.Load($"Customize{page}");
+    public static string Template(CustomizePage page, bool rtl = false) => CardTemplates.Directed(CardTemplates.Load($"Customize{page}"), rtl);
 
     /// <summary>
     /// Handles a button on a settings page: returns the settings (changed only when Saved), the page to show next,
@@ -53,45 +53,52 @@ public static class CustomizeForm
     }
 
     /// <summary>Card data for the settings pages; pass the search text to list matching cities.</summary>
-    public static string BuildData(WidgetSettings s, string? query = null)
+    /// <param name="windows">The Windows display language, used when the language setting is Automatic.</param>
+    public static string BuildData(WidgetSettings s, string? query = null, CultureInfo? windows = null)
     {
+        var tx = Texts.For(s.Language, windows);
         var results = query is null ? [] : CityFinder.Search(query, MaxResults);
         return JsonSerializer.Serialize(new
         {
+            t = tx.Labels(),
             method = s.Method.ToString(),
             asr = s.Asr.ToString(),
             use24h = s.Use24h ? "true" : "false",
-            methods = Enum.GetValues<Method>().Select(m => new { title = CalculationMethods.DisplayName(m), value = m.ToString() }).ToArray(),
+            methods = Enum.GetValues<Method>().Select(m => new { title = CalculationMethods.DisplayName(m, tx.Language), value = m.ToString() }).ToArray(),
             location = s.ManualLat is not null && s.ManualLon is not null ? "city" : "device",
-            locations = LocationChoices(s),
+            locations = LocationChoices(s, tx),
+            language = s.Language.ToString(),
+            languages = new[]
+            {
+                new { title = tx["languageAuto"], value = nameof(UiLanguage.Auto) },
+                new { title = "English", value = nameof(UiLanguage.English) },
+                new { title = "العربية", value = nameof(UiLanguage.Arabic) },
+            },
             currentPlace = s.ManualLat is double lat && s.ManualLon is double lon
-                ? $"Set to {(string.IsNullOrWhiteSpace(s.ManualName) ? LocationResolver.NameFor(lat, lon) : s.ManualName)}"
-                : "Following this device",
+                ? string.Format(tx["setTo"], PlaceName(s, lat, lon, tx))
+                : tx["followingDevice"],
             query = query ?? "",
+            noMatch = string.Format(tx["noMatch"], query ?? ""),
             hasResults = results.Count > 0,
             results = results.Select(c => new
             {
                 id = c.Id.ToString(CultureInfo.InvariantCulture),
-                name = c.DisplayName,
-                detail = $"{c.TimeZone.Replace('_', ' ')} · {People(c.Population)}",
+                name = c.DisplayNameIn(tx.Language),
+                detail = $"{c.TimeZone.Replace('_', ' ')} · {tx.People(c.Population)}",
             }).ToArray(),
         });
     }
 
-    static object[] LocationChoices(WidgetSettings s)
+    static object[] LocationChoices(WidgetSettings s, Texts tx)
     {
-        var device = new { title = "Automatic (this device)", value = "device" };
+        var device = new { title = tx["locationDevice"], value = "device" };
         if (s.ManualLat is not double lat || s.ManualLon is not double lon) return [device];
-        string city = string.IsNullOrWhiteSpace(s.ManualName) ? LocationResolver.NameFor(lat, lon) : s.ManualName!;
-        return [device, new { title = city, value = "city" }];
+        return [device, new { title = PlaceName(s, lat, lon, tx), value = "city" }];
     }
 
-    static string People(long n) => n switch
-    {
-        >= 1_000_000 => (n / 1_000_000.0).ToString("0.#", CultureInfo.InvariantCulture) + "M people",
-        >= 1_000 => (n / 1_000).ToString(CultureInfo.InvariantCulture) + "k people",
-        _ => n.ToString(CultureInfo.InvariantCulture) + " people",
-    };
+    // The chosen city's name: as saved in English, recomputed from its position in Arabic.
+    static string PlaceName(WidgetSettings s, double lat, double lon, Texts tx) =>
+        tx.Rtl || string.IsNullOrWhiteSpace(s.ManualName) ? LocationResolver.NameFor(lat, lon, tx.Language) : s.ManualName!;
 
     static string? Field(string json, string name)
     {
@@ -114,6 +121,7 @@ public static class CustomizeForm
         if (Str(root, "method") is { } m && Enum.TryParse<Method>(m, out var method) && Enum.IsDefined(method)) s = s with { Method = method };
         if (Str(root, "asr") is { } a && Enum.TryParse<AsrMethod>(a, out var asr) && Enum.IsDefined(asr)) s = s with { Asr = asr };
         if (Str(root, "use24h") is { } u && bool.TryParse(u, out var use24h)) s = s with { Use24h = use24h };
+        if (Str(root, "language") is { } l && Enum.TryParse<UiLanguage>(l, out var language) && Enum.IsDefined(language)) s = s with { Language = language };
         if (Str(root, "location") == "device") s = s with { ManualLat = null, ManualLon = null, ManualName = null, ManualTimeZoneId = null };
 
         if (root.TryGetProperty("manualLat", out _) || root.TryGetProperty("manualLon", out _))

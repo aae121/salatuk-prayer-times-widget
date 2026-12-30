@@ -5,6 +5,7 @@
   "verticalContentAlignment": "Center",
   "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "${city}" },
   "body": [
+    { "type": "Container", "rtl": false, "items": [
     {
       "type": "Container",
       "items": [
@@ -30,6 +31,7 @@
         }
       ]
     },
-    { "type": "TextBlock", "text": "Then ${after.name} · ${after.time}", "size": "Small", "isSubtle": true, "spacing": "Small", "wrap": false }
+    { "type": "TextBlock", "text": "${t.then} ${after.name} · ${after.time}", "size": "Small", "isSubtle": true, "spacing": "Small", "wrap": false }
+  ] }
   ]
 }

@@ -16,7 +16,11 @@ cards["settings"] = new { template = JsonDocument.Parse(CustomizeForm.Template(C
 cards["location"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Location)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s)).RootElement };
 cards["results"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Results)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s, "alex")).RootElement };
 cards["noresults"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Results)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s, "zzqxv")).RootElement };
-
+var ar = s with { Language = UiLanguage.Arabic };
+foreach (var size in new[] { WidgetSize.Small, WidgetSize.Medium, WidgetSize.Large })
+    cards["ar-" + size.ToString().ToLowerInvariant()] = new { template = JsonDocument.Parse(CardTemplates.Get(size, true, rtl: true)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, ar, size)).RootElement };
+cards["ar-settings"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Settings, rtl: true)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(ar)).RootElement };
+cards["ar-results"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Results, rtl: true)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(ar, "القاهرة")).RootElement };
 Directory.CreateDirectory(outDir);
 File.WriteAllText(Path.Combine(outDir, "cards.js"), "window.CARDS = " + JsonSerializer.Serialize(cards) + ";");
 Console.WriteLine("Wrote " + Path.GetFullPath(Path.Combine(outDir, "cards.js")));

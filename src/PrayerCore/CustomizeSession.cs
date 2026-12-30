@@ -23,4 +23,19 @@ public static class CustomizeSession
             return new(pinned, pinned, SessionChange.Started);
         return new(to, null, SessionChange.None);
     }
+
+    /// <summary>How soon after the dialog's new connection the host shows the widget in it.</summary>
+    public static readonly TimeSpan DialogShowWindow = TimeSpan.FromSeconds(3);
+
+    /// <summary>
+    /// Customize on a widget already at Large changes no size: the host opens a new connection to the provider,
+    /// hides the widget and shows it in the dialog within a second. A Large widget shown that soon after a new
+    /// connection is in the dialog.
+    /// </summary>
+    public static bool OpensOnShow(DateTime? hostConnectedAt, DateTime now, WidgetSize pinned, WidgetSize? sessionFrom) =>
+        pinned == WidgetSize.Large && sessionFrom is null &&
+        hostConnectedAt is DateTime t && now >= t && now - t <= DialogShowWindow;
+
+    /// <summary>The Large dialog closes by hiding the widget; smaller sizes' dialogs end when the size changes back.</summary>
+    public static bool EndsOnHide(WidgetSize? sessionFrom) => sessionFrom == WidgetSize.Large;
 }
