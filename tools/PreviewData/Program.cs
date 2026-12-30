@@ -21,6 +21,10 @@ foreach (var size in new[] { WidgetSize.Small, WidgetSize.Medium, WidgetSize.Lar
     cards["ar-" + size.ToString().ToLowerInvariant()] = new { template = JsonDocument.Parse(CardTemplates.Get(size, true, rtl: true)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, ar, size)).RootElement };
 cards["ar-settings"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Settings, rtl: true)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(ar)).RootElement };
 cards["ar-results"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Results, rtl: true)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(ar, "القاهرة")).RootElement };
+// Medium cards in other Windows accent colours, and with the Neutral colour setting (for the README).
+foreach (var (key, light, dark) in new[] { ("green", "#0F7B0F", "#6CCB5F"), ("orange", "#BC4B09", "#FF9F5A"), ("purple", "#6B47B8", "#C5A8FF"), ("rose", "#B8245C", "#FF8DB4") })
+    cards["accent-" + key] = new { template = JsonDocument.Parse(CardTemplates.Get(WidgetSize.Medium, true)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, s, WidgetSize.Medium, null, new AccentColors(Rgb.Parse(light), Rgb.Parse(dark)))).RootElement, accent = new { light, dark } };
+cards["accent-neutral"] = new { template = JsonDocument.Parse(CardTemplates.Get(WidgetSize.Medium, true, neutral: true)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, s with { UseAccent = false }, WidgetSize.Medium)).RootElement };
 Directory.CreateDirectory(outDir);
 File.WriteAllText(Path.Combine(outDir, "cards.js"), "window.CARDS = " + JsonSerializer.Serialize(cards) + ";");
 // Sample data for the redesign mockups (preview/redesign.html): real card data in both languages, plus how far
