@@ -1,0 +1,12 @@
+Notes for certification (paste into Partner Center > Submission options > Notes for certification)
+
+This app is a Windows 11 Widgets board widget. Its main experience is the widget, not a window.
+
+To test:
+1. Install the app. Opening it from Start shows a short "Add Prayer Times to your widgets" dialog with an "Open Widgets" button.
+2. Press Win + W (or select "Open Widgets"), select + (Add widgets), and choose "Prayer Times". Pin it in any size.
+3. If location is off, the widget offers "Open location settings" and "Set a city instead". To test without location, open the widget's ... menu > Customize > Find city, type "Cairo" or "London", and pick a result.
+4. Customize (widget's ... menu) shows the settings: location, calculation method, Asr time, 24-hour clock, language and colour.
+
+Location: used only to calculate prayer times on the device. Nothing is sent over the network.
+No account or test credentials are needed.

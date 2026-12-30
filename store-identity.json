@@ -1,0 +1,7 @@
+{
+  "_comment": "Copy these from Partner Center > your app > Product management > Product identity. Used only by scripts\\build-package.ps1 -Store.",
+  "Name": "",
+  "Publisher": "",
+  "PublisherDisplayName": "",
+  "DisplayName": ""
+}

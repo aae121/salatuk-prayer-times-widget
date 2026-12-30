@@ -7,11 +7,15 @@
     <RootNamespace>PrayerWidget</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Platforms>x64</Platforms>
-    <Platform>x64</Platform>
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Platforms>x64;ARM64</Platforms>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(Platform)' != 'ARM64'">win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <UseWinUI>false</UseWinUI>
+    <!-- Only for the native task dialog shown when the app is opened from Start. -->
+    <UseWindowsForms>true</UseWindowsForms>
     <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsPackageType>MSIX</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
@@ -26,11 +30,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PrayerCore\PrayerCore.csproj" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="Assets\**\*.png" CopyToOutputDirectory="PreserveNewest" />
-    <AppxManifest Include="Package.appxmanifest" SubType="Designer" />
+    <!-- Store builds use a copy with the Partner Center identity (scripts\build-package.ps1 -Store). -->
+    <AppxManifest Include="Package.appxmanifest" SubType="Designer" Condition="'$(StoreManifest)' == ''" />
+    <AppxManifest Include="$(StoreManifest)" Condition="'$(StoreManifest)' != ''" />
   </ItemGroup>
 
 </Project>

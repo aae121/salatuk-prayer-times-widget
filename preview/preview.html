@@ -83,7 +83,21 @@ if (q.get("shot")) {
     w.appendChild(body);
     board.appendChild(w);
   }
-  document.getElementById("root").appendChild(board);
+  if (q.get("caption") === null) {
+    document.getElementById("root").appendChild(board);
+  } else {
+    // Store screenshot: the whole window is the board, with a caption above the widgets.
+    const page = document.createElement("div");
+    page.className = "board " + (light ? "light" : "dark");
+    page.style.cssText = "width:100vw;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0";
+    const h = document.createElement("div");
+    h.textContent = q.get("caption");
+    h.dir = "auto";
+    h.style.cssText = `font: 600 34px "Segoe UI Variable Display", "Segoe UI", sans-serif; color: ${light ? "#1A1A1A" : "#FFFFFF"}`;
+    page.append(h, board);
+    board.style.background = "transparent";
+    document.getElementById("root").appendChild(page);
+  }
 } else if (q.get("only")) {
   // Single card, no chrome: used to capture the widget picker screenshots.
   const light = q.get("theme") !== "dark";

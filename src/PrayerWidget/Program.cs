@@ -8,7 +8,10 @@ static class Program
         WinRT.ComWrappersSupport.InitializeComWrappers();
 
         if (args.Length == 0 || args[0] != "-RegisterProcessAsComServer")
-            return; // Launched directly: nothing to show. The Widgets host activates us via COM.
+        {
+            HowToAdd.Show(); // Opened from Start or the Store: explain where the widget lives.
+            return;
+        }
 
         int hr = ComNative.CoRegisterClassObject(typeof(WidgetProvider).GUID, new WidgetProviderFactory<WidgetProvider>(),
             ComNative.CLSCTX_LOCAL_SERVER, ComNative.REGCLS_MULTIPLEUSE, out uint cookie);
