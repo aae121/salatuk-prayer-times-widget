@@ -17,4 +17,4 @@ if (-not (Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object Thumbpri
 Get-Process PrayerWidget -ErrorAction SilentlyContinue | Stop-Process -Force
 Add-AppxPackage -Path $msix.FullName -ForceUpdateFromAnyVersion -ForceApplicationShutdown
 Get-AppxPackage PrayerTimesWidget | Select-Object Name, Version, Status
-Write-Host 'Installed. Press Win+W, choose "+" (Add widgets), and pick "Prayer Times".'
+Write-Host 'Installed. Press Win+W, choose "+" (Add widgets), and pick "Salatuk".'

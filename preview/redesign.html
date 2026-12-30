@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Prayer Times widget: redesign</title>
+<title>Salatuk widget: redesign</title>
 <script src="vendor.js"></script>
 <script src="redesign-data.js"></script>
 <style>
@@ -140,7 +140,7 @@ async function draw() {
         const col = document.createElement("div"); col.className = "col";
         col.innerHTML = `<div class="label">${size[0].toUpperCase() + size.slice(1)}</div>`;
         const w = document.createElement("div"); w.className = "widget " + size;
-        w.innerHTML = `<div class="hdr"><img src="../src/PrayerWidget/Assets/Icon.png">Prayer Times</div>`;
+        w.innerHTML = `<div class="hdr"><img src="../src/PrayerWidget/Assets/Icon.png">Salatuk</div>`;
         const body = document.createElement("div"); body.className = "body";
         body.appendChild(render(templates[`${key}-${size}`], data[size], light));
         w.appendChild(body); col.appendChild(w); row.appendChild(col);

@@ -2,9 +2,9 @@
 
 <img src="src/PrayerWidget/Assets/Icon.png" width="72" alt="">
 
-# Prayer Times for Windows 11
+# Salatuk · صلاتك
 
-**A native Widgets Board widget (Win + W) that shows the five daily prayers for wherever your PC is.**
+**Prayer times for the Windows 11 Widgets board (Win + W): the five daily prayers for wherever your PC is.**
 
 It works offline, matches your Windows theme and accent colour, and speaks English and Arabic.
 
@@ -178,7 +178,7 @@ Both the Gregorian and the Hijri (Umm al-Qura) date, for example *Friday, 15 Jan
    .\scripts\install.ps1
    ```
 
-4. **Add the widget.** Press **Win + W**, choose **+ (Add widgets)**, and pick **Prayer Times**.
+4. **Add the widget.** Press **Win + W**, choose **+ (Add widgets)**, and pick **Salatuk**.
 
 </details>
 

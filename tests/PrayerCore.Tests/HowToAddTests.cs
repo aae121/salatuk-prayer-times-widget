@@ -14,7 +14,8 @@ public class HowToAddTests
         var tx = Texts.For(UiLanguage.English, null);
         foreach (var k in Keys) Assert.False(string.IsNullOrWhiteSpace(tx[k]), k);
         Assert.Contains("Win + W", tx["howToSteps"]);
-        Assert.Contains("Prayer Times", tx["howToSteps"]);
+        Assert.Contains("Salatuk", tx["howToSteps"]);
+        Assert.Equal("Salatuk", tx["howToTitle"]);
         Assert.Equal("Open Widgets", tx["openWidgets"]);
     }
 
@@ -26,5 +27,7 @@ public class HowToAddTests
         foreach (var k in Keys) Assert.False(string.IsNullOrWhiteSpace(tx[k]), k);
         Assert.Contains("Win + W", tx["howToSteps"]);
         Assert.Equal("فتح الأدوات", tx["openWidgets"]);
+        Assert.Equal("صلاتك", tx["howToTitle"]);
+        Assert.Contains("صلاتك", tx["howToSteps"]);
     }
 }

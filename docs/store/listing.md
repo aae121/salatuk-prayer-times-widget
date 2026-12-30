@@ -7,13 +7,15 @@ Copy each part into **Partner Center → your app → Store listings**. English 
 ## English
 
 ### Product name
-_Use the name you reserved in Partner Center._
+Salatuk: Prayer Widget
+
+> For the Arabic listing to show an Arabic name (for example صلاتك), reserve that name too in Partner Center → Product management → Manage app names. Otherwise keep the English name in both.
 
 ### Short description
 Prayer times for wherever your PC is, right in the Windows 11 Widgets board. Offline, private, and in English or Arabic.
 
 ### Description
-See the five daily prayers at a glance, without opening an app. Press Win + W and Prayer Times is there: the next prayer, a countdown, and the whole day's schedule, for wherever your PC is.
+See the five daily prayers at a glance, without opening an app. Press Win + W and Salatuk is there: the next prayer, a countdown, and the whole day's schedule, for wherever your PC is.
 
 It follows your location as you travel, picks the official calculation method for your region, and matches your Windows theme and accent colour. Everything is calculated on your PC, so it works offline and never uploads your location.
 
@@ -34,7 +36,7 @@ PRIVATE AND OFFLINE
 No account, no ads, no tracking. Pick any of 32,000 cities, in English or Arabic, if you'd rather not use location.
 
 HOW TO ADD IT
-After installing, press Win + W, select + (Add widgets), and choose Prayer Times.
+After installing, press Win + W, select + (Add widgets), and choose Salatuk.
 
 ### What's new in this version
 First release.
@@ -105,7 +107,7 @@ https://github.com/aae121/prayer-times-widget/issues
 بلا حساب ولا إعلانات ولا تتبّع. اختر أياً من ٣٢ ألف مدينة بالعربية أو الإنجليزية إن لم ترد استخدام الموقع.
 
 طريقة الإضافة
-بعد التثبيت اضغط Win + W، ثم اختر + (إضافة أدوات)، ثم «مواقيت الصلاة».
+بعد التثبيت اضغط Win + W، ثم اختر + (إضافة أدوات)، ثم «صلاتك».
 
 ### المزايا
 الصلاة القادمة مع عدّ تنازلي وشريط تقدّم

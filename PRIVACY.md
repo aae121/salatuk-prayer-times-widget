@@ -2,7 +2,7 @@
 
 _Last updated: 31 December 2026_
 
-Prayer Times is a widget for the Windows 11 Widgets board. This policy explains what it does with your information.
+Salatuk is a prayer times widget for the Windows 11 Widgets board. This policy explains what it does with your information.
 
 ## What it uses
 

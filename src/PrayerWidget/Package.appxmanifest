@@ -7,11 +7,11 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap uap3 com rescap">
 
-  <Identity Name="PrayerTimesWidget" Publisher="CN=PrayerTimesWidget" Version="1.0.10.0" />
+  <Identity Name="PrayerTimesWidget" Publisher="CN=PrayerTimesWidget" Version="1.0.11.0" />
 
   <Properties>
-    <DisplayName>Prayer Times Widget</DisplayName>
-    <PublisherDisplayName>PrayerTimesWidget</PublisherDisplayName>
+    <DisplayName>Salatuk: Prayer Widget</DisplayName>
+    <PublisherDisplayName>Salatuk</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -26,7 +26,7 @@
   <Applications>
     <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="Prayer Times Widget"
+        DisplayName="Salatuk: Prayer Widget"
         Description="Prayer times for your location in the Windows Widgets board"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -35,14 +35,14 @@
       <Extensions>
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:ExeServer Executable="PrayerWidget.exe" Arguments="-RegisterProcessAsComServer" DisplayName="Prayer Times Widget Provider">
-              <com:Class Id="5E4A1F0C-8D2B-4C1E-9A3F-7B6D2E8C4F10" DisplayName="Prayer Times Widget Provider" />
+            <com:ExeServer Executable="PrayerWidget.exe" Arguments="-RegisterProcessAsComServer" DisplayName="Salatuk widget provider">
+              <com:Class Id="5E4A1F0C-8D2B-4C1E-9A3F-7B6D2E8C4F10" DisplayName="Salatuk widget provider" />
             </com:ExeServer>
           </com:ComServer>
         </com:Extension>
 
         <uap3:Extension Category="windows.appExtension">
-          <uap3:AppExtension Name="com.microsoft.windows.widgets" DisplayName="Prayer Times" Id="PrayerTimesProvider">
+          <uap3:AppExtension Name="com.microsoft.windows.widgets" DisplayName="Salatuk" Id="PrayerTimesProvider">
             <uap3:Properties>
               <WidgetProvider>
                 <ProviderIcons>
@@ -53,7 +53,7 @@
                 </Activation>
                 <Definitions>
                   <Definition Id="PrayerTimes"
-                    DisplayName="Prayer Times"
+                    DisplayName="Salatuk"
                     Description="Today's prayer times for your location"
                     AllowMultiple="false"
                     IsCustomizable="true">
@@ -67,16 +67,16 @@
                         <Icon Path="Assets\Icon.png" />
                       </Icons>
                       <Screenshots>
-                        <Screenshot Path="Assets\Screenshot.png" DisplayAltText="Prayer times widget showing today's prayers" />
+                        <Screenshot Path="Assets\Screenshot.png" DisplayAltText="Salatuk widget showing today's prayers" />
                       </Screenshots>
                       <DarkMode>
                         <Screenshots>
-                          <Screenshot Path="Assets\ScreenshotDark.png" DisplayAltText="Prayer times widget showing today's prayers" />
+                          <Screenshot Path="Assets\ScreenshotDark.png" DisplayAltText="Salatuk widget showing today's prayers" />
                         </Screenshots>
                       </DarkMode>
                       <LightMode>
                         <Screenshots>
-                          <Screenshot Path="Assets\Screenshot.png" DisplayAltText="Prayer times widget showing today's prayers" />
+                          <Screenshot Path="Assets\Screenshot.png" DisplayAltText="Salatuk widget showing today's prayers" />
                         </Screenshots>
                       </LightMode>
                     </ThemeResources>
