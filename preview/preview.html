@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -66,6 +66,16 @@ function render(name, light) {
   return card.render();
 }
 
+const q = new URLSearchParams(location.search);
+if (q.get("only")) {
+  // Single card, no chrome: used to capture the widget picker screenshots.
+  const light = q.get("theme") !== "dark";
+  document.body.style.background = light ? "#FBFBFB" : "#2C2C2C";
+  const w = document.createElement("div");
+  w.style.cssText = "width:300px;height:304px;overflow:hidden;padding:12px 4px;box-sizing:border-box";
+  w.appendChild(render(q.get("only"), light));
+  document.getElementById("root").appendChild(w);
+} else {
 const sizes = [["small", "Small"], ["medium", "Medium"], ["large", "Large"], ["nolocation", "No location yet"], ["customize", "Customize"]];
 for (const light of [true, false]) {
   const board = document.createElement("div");
@@ -85,6 +95,7 @@ for (const light of [true, false]) {
     board.appendChild(col);
   }
   document.getElementById("root").appendChild(board);
+}
 }
 </script>
 </body>
