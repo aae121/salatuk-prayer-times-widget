@@ -67,6 +67,8 @@ public static class CustomizeForm
             methods = Enum.GetValues<Method>().Select(m => new { title = CalculationMethods.DisplayName(m, tx.Language), value = m.ToString() }).ToArray(),
             location = s.ManualLat is not null && s.ManualLon is not null ? "city" : "device",
             locations = LocationChoices(s, tx),
+            colour = s.UseAccent ? "Accent" : "Neutral",
+            colours = new[] { new { title = tx["colourAccent"], value = "Accent" }, new { title = tx["colourNeutral"], value = "Neutral" } },
             language = s.Language.ToString(),
             languages = new[]
             {
@@ -122,6 +124,7 @@ public static class CustomizeForm
         if (Str(root, "asr") is { } a && Enum.TryParse<AsrMethod>(a, out var asr) && Enum.IsDefined(asr)) s = s with { Asr = asr };
         if (Str(root, "use24h") is { } u && bool.TryParse(u, out var use24h)) s = s with { Use24h = use24h };
         if (Str(root, "language") is { } l && Enum.TryParse<UiLanguage>(l, out var language) && Enum.IsDefined(language)) s = s with { Language = language };
+        if (Str(root, "colour") is "Accent" or "Neutral") s = s with { UseAccent = Str(root, "colour") == "Accent" };
         if (Str(root, "location") == "device") s = s with { ManualLat = null, ManualLon = null, ManualName = null, ManualTimeZoneId = null };
 
         if (root.TryGetProperty("manualLat", out _) || root.TryGetProperty("manualLon", out _))

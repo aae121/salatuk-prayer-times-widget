@@ -62,6 +62,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
             }
             catch (Exception e) { Log.Write($"Recover failed: {e.Message}"); }
             _timer = new Timer(_ => Tick(), null, RefreshPolicy.UntilNextMinute(DateTime.Now), Timeout.InfiniteTimeSpan);
+            WindowsAccent.WatchChanges(PushAll);
         }
         _ = RefreshLocationAsync(force: true);
     }
@@ -280,9 +281,9 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetP
             else
             {
                 var size = Map(w.Size);
-                template = CardTemplates.Get(size, hasLocation: true, rtl);
+                template = CardTemplates.Get(size, hasLocation: true, rtl, neutral: !settings.UseAccent);
                 var tz = LocationResolver.TimeZoneFor(settings);
-                data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size, windows);
+                data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size, windows, WindowsAccent.Current());
             }
             WidgetManager.GetDefault().UpdateWidget(new WidgetUpdateRequestOptions(id) { Template = template, Data = data });
             string kind = w.Form.Page is CustomizePage shown ? shown.ToString() : fix is null ? "NoLocation" : Map(w.Size).ToString();

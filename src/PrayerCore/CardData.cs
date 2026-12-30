@@ -14,14 +14,19 @@ public record WidgetSettings(
     double? ManualLon = null,
     string? ManualName = null,
     string? ManualTimeZoneId = null,
-    UiLanguage Language = UiLanguage.Auto);
+    UiLanguage Language = UiLanguage.Auto,
+    bool UseAccent = true);
 
 public record LocationFix(double Lat, double Lon, string DisplayName);
 
 public static class CardTemplates
 {
-    public static string Get(WidgetSize size, bool hasLocation, bool rtl = false) =>
-        Directed(Load(!hasLocation ? "NoLocation" : size.ToString()), rtl);
+    /// <param name="neutral">The Neutral colour setting: accent-coloured text becomes the normal text colour.</param>
+    public static string Get(WidgetSize size, bool hasLocation, bool rtl = false, bool neutral = false)
+    {
+        var t = Directed(Load(!hasLocation ? "NoLocation" : size.ToString()), rtl);
+        return neutral ? t.Replace("\"color\": \"Accent\"", "\"color\": \"Default\"") : t;
+    }
 
     /// <summary>Every template wraps its body in one container with "rtl": false; Arabic flips it.</summary>
     internal static string Directed(string template, bool rtl) =>
@@ -41,8 +46,10 @@ public static class CardTemplates
 public static class CardData
 {
     /// <param name="windows">The Windows display language, used when the language setting is Automatic.</param>
-    public static string Build(DateTime nowLocal, LocationFix fix, TimeZoneInfo tz, WidgetSettings s, WidgetSize size, CultureInfo? windows = null)
+    /// <param name="accent">The Windows accent colour; Windows' default blue when unknown.</param>
+    public static string Build(DateTime nowLocal, LocationFix fix, TimeZoneInfo tz, WidgetSettings s, WidgetSize size, CultureInfo? windows = null, AccentColors? accent = null)
     {
+        var colors = !s.UseAccent ? AccentColors.Neutral : accent ?? AccentColors.Default;
         var tx = Texts.For(s.Language, windows);
         string Format(DateTime t, bool use24h) => tx.Time(t, use24h);
         var date = DateOnly.FromDateTime(nowLocal);
@@ -82,6 +89,17 @@ public static class CardData
         var (nextName, nextIcon, nextTime) = upcoming[0];
         var (afterName, _, afterTime) = upcoming[1];
 
+        // What the bar measures: from the last time on the list (last night's Isha before Fajr) to the next prayer.
+        var (prevName, prevTime) = nextIdx switch
+        {
+            -1 => (list[5].Name, list[5].Time),
+            0 => (list[5].Name, Day(date.AddDays(-1)).Isha),
+            _ => list.Take(nextIdx).Where(p => p.Time <= nowLocal).Select(p => (p.Name, p.Time))
+                     .LastOrDefault((list[nextIdx - 1].Name, list[nextIdx - 1].Time)),
+        };
+        double progress = Math.Clamp((nowLocal - prevTime) / (nextTime - prevTime), 0, 1);
+        string nextIconLight = Visuals.TintedIcon(nextIcon, colors.Light), nextIconDark = Visuals.TintedIcon(nextIcon, colors.Dark);
+
         var data = new Dictionary<string, object?>
         {
             ["t"] = tx.Labels(),
@@ -96,7 +114,9 @@ public static class CardData
             {
                 name = p.Name, icon = p.Icon, time = Format(p.Time, s.Use24h),
                 isNext = i == nextIdx, isPast = i != nextIdx && p.Time <= nowLocal, isLater = i != nextIdx && p.Time > nowLocal,
-                iconLight = Icons.DataUri(p.Icon, i == nextIdx, true), iconDark = Icons.DataUri(p.Icon, i == nextIdx, false),
+                iconLight = i == nextIdx ? nextIconLight : Icons.DataUri(p.Icon, false, true),
+                iconDark = i == nextIdx ? nextIconDark : Icons.DataUri(p.Icon, false, false),
+                pillLight = Visuals.Pill(colors.Light), pillDark = Visuals.Pill(colors.Dark),
             }).ToArray(),
             ["night"] = night.Select(n => new
             {
@@ -106,10 +126,27 @@ public static class CardData
             ["next"] = new
             {
                 name = nextName, icon = nextIcon, time = Format(nextTime, s.Use24h), countdown = tx.Countdown(nextTime - nowLocal),
-                iconLight = Icons.DataUri(nextIcon, true, true), iconDark = Icons.DataUri(nextIcon, true, false),
+                iconLight = nextIconLight, iconDark = nextIconDark,
             },
             ["after"] = new { name = afterName, time = Format(afterTime, s.Use24h) },
         };
+        var ui = new Dictionary<string, object?>
+        {
+            ["progress"] = progress,
+            ["prev"] = new { name = prevName, time = Format(prevTime, s.Use24h) },
+            ["barLight"] = Visuals.Bar(progress, colors.Light, light: true, tx.Rtl),
+            ["barDark"] = Visuals.Bar(progress, colors.Dark, light: false, tx.Rtl),
+            ["pillLight"] = Visuals.Pill(colors.Light),
+            ["pillDark"] = Visuals.Pill(colors.Dark),
+            ["nextIconLight"] = nextIconLight,
+            ["nextIconDark"] = nextIconDark,
+        };
+        if (size == WidgetSize.Medium)
+        {
+            var rows = (object[])data["prayers"]!;
+            (ui["col1"], ui["col2"]) = (rows[..3], rows[3..]);
+        }
+        data["ui"] = ui;
         data["refreshIconLight"] = Icons.DataUri("refresh", false, true);
         data["refreshIconDark"] = Icons.DataUri("refresh", false, false);
         if (size == WidgetSize.Large)

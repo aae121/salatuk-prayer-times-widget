@@ -26,11 +26,11 @@ public class IconDataTests
         var root = Build(new DateTime(2027, 1, 15, 13, 45, 0));
         var p = root.GetProperty("prayers");
 
-        Assert.Equal(Icons.DataUri("asr", true, true), p[3].GetProperty("iconLight").GetString());
-        Assert.Equal(Icons.DataUri("asr", true, false), p[3].GetProperty("iconDark").GetString());
+        Assert.Equal(Visuals.TintedIcon("asr", AccentColors.Default.Light), p[3].GetProperty("iconLight").GetString());
+        Assert.Equal(Visuals.TintedIcon("asr", AccentColors.Default.Dark), p[3].GetProperty("iconDark").GetString());
         Assert.Equal(Icons.DataUri("dhuhr", false, true), p[2].GetProperty("iconLight").GetString());
         Assert.Equal(Icons.DataUri("dhuhr", false, false), p[2].GetProperty("iconDark").GetString());
-        Assert.Equal(Icons.DataUri("asr", true, true), root.GetProperty("next").GetProperty("iconLight").GetString());
+        Assert.Equal(Visuals.TintedIcon("asr", AccentColors.Default.Light), root.GetProperty("next").GetProperty("iconLight").GetString());
         Assert.Equal(Icons.DataUri("midnight", false, false), root.GetProperty("night")[0].GetProperty("iconDark").GetString());
     }
 

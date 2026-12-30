@@ -73,8 +73,27 @@
           ]
         },
         {
-          "type": "Input.ChoiceSet", "id": "language", "label": "${t.language}", "style": "compact", "value": "${language}",
-          "choices": [ { "$data": "${languages}", "title": "${title}", "value": "${value}" } ]
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column", "width": "stretch",
+              "items": [
+                {
+                  "type": "Input.ChoiceSet", "id": "language", "label": "${t.language}", "style": "compact", "value": "${language}",
+                  "choices": [ { "$data": "${languages}", "title": "${title}", "value": "${value}" } ]
+                }
+              ]
+            },
+            {
+              "type": "Column", "width": "stretch",
+              "items": [
+                {
+                  "type": "Input.ChoiceSet", "id": "colour", "label": "${t.colour}", "style": "compact", "value": "${colour}",
+                  "choices": [ { "$data": "${colours}", "title": "${title}", "value": "${value}" } ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }
