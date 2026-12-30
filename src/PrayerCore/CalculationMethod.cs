@@ -1,4 +1,4 @@
-﻿namespace PrayerCore;
+namespace PrayerCore;
 
 public enum Method { Auto, Egyptian, UmmAlQura, MuslimWorldLeague, Isna, Dubai, Karachi, Kuwait, Qatar, Singapore, Turkey }
 
@@ -77,7 +77,7 @@ public static class CalculationMethods
 
     public static string DisplayName(Method m) => m switch
     {
-        Method.Auto => "Automatic (by location)",
+        Method.Auto => "Automatic (official method for the area)",
         Method.Egyptian => "Egyptian General Authority",
         Method.UmmAlQura => "Umm al-Qura (Makkah)",
         Method.MuslimWorldLeague => "Muslim World League",

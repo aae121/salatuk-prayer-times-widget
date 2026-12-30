@@ -15,7 +15,7 @@ namespace PrayerWidget;
 [ComVisible(true)]
 [ComDefaultInterface(typeof(IWidgetProvider))]
 [Guid("5E4A1F0C-8D2B-4C1E-9A3F-7B6D2E8C4F10")]
-public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
+public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2, IWidgetProviderAnalytics, IWidgetProviderErrors
 {
     public static readonly ManualResetEvent NoWidgetsLeft = new(false);
 
@@ -23,6 +23,8 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
     {
         public string Id = id;
         public HostSize Size = size;
+        public CoreSize Pinned = Map(size);  // size on the board (Size is Large while the Customize dialog shows it)
+        public CoreSize? SessionFrom;        // set while the host's Customize dialog is open
         public bool Active = active;
         public FormState Form = new();   // a settings page is showing when Form.Page is set
         public DateTime FormTouched;     // last settings action, for the 5-minute way back
@@ -112,10 +114,19 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
     {
         var ctx = args.WidgetContext;
         Log.Write($"ContextChanged {ctx.Id} size={ctx.Size} active={ctx.IsActive}");
+        var change = SessionChange.None;
         lock (Gate)
         {
-            if (Widgets.TryGetValue(ctx.Id, out var w)) w.Size = ctx.Size;
+            if (Widgets.TryGetValue(ctx.Id, out var w))
+            {
+                // The host's "Customize widget" shows the hidden widget at Large in a dialog: show the settings there.
+                var r = CustomizeSession.OnSizeChanged(w.Pinned, w.SessionFrom, Map(ctx.Size), ctx.IsActive);
+                (w.Size, w.Pinned, w.SessionFrom, change) = (ctx.Size, r.Pinned, r.SessionFrom, r.Change);
+                if (change == SessionChange.Started) { w.Form = new(CustomizePage.Settings); w.FormTouched = DateTime.Now; }
+                else if (change == SessionChange.Ended) w.Form = new();
+            }
         }
+        if (change != SessionChange.None) Log.Write($"Customize dialog {change} for {ctx.Id}");
         Push(ctx.Id);
     }
 
@@ -146,6 +157,13 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
         Log.Write($"CustomizationRequested {args.WidgetContext.Id} size={args.WidgetContext.Size} known={Widgets.ContainsKey(args.WidgetContext.Id)}");
         SetForm(args.WidgetContext.Id, new FormState(CustomizePage.Settings));
     }
+
+    // What the host reports about our cards: errors (a card it could not show) and how people use them.
+    public void OnErrorInfoReported(WidgetErrorInfoReportedArgs args) =>
+        Log.Write($"Host error for {args.WidgetContext?.Id}: {args.ErrorJson}");
+
+    public void OnAnalyticsInfoReported(WidgetAnalyticsInfoReportedArgs args) =>
+        Log.Write($"Host report for {args.WidgetContext?.Id}: {args.AnalyticsJson}");
 
     static void SetForm(string id, FormState form)
     {

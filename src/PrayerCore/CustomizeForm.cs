@@ -62,6 +62,8 @@ public static class CustomizeForm
             asr = s.Asr.ToString(),
             use24h = s.Use24h ? "true" : "false",
             methods = Enum.GetValues<Method>().Select(m => new { title = CalculationMethods.DisplayName(m), value = m.ToString() }).ToArray(),
+            location = s.ManualLat is not null && s.ManualLon is not null ? "city" : "device",
+            locations = LocationChoices(s),
             currentPlace = s.ManualLat is double lat && s.ManualLon is double lon
                 ? $"Set to {(string.IsNullOrWhiteSpace(s.ManualName) ? LocationResolver.NameFor(lat, lon) : s.ManualName)}"
                 : "Following this device",
@@ -74,6 +76,14 @@ public static class CustomizeForm
                 detail = $"{c.TimeZone.Replace('_', ' ')} · {People(c.Population)}",
             }).ToArray(),
         });
+    }
+
+    static object[] LocationChoices(WidgetSettings s)
+    {
+        var device = new { title = "Automatic (this device)", value = "device" };
+        if (s.ManualLat is not double lat || s.ManualLon is not double lon) return [device];
+        string city = string.IsNullOrWhiteSpace(s.ManualName) ? LocationResolver.NameFor(lat, lon) : s.ManualName!;
+        return [device, new { title = city, value = "city" }];
     }
 
     static string People(long n) => n switch
@@ -104,6 +114,7 @@ public static class CustomizeForm
         if (Str(root, "method") is { } m && Enum.TryParse<Method>(m, out var method) && Enum.IsDefined(method)) s = s with { Method = method };
         if (Str(root, "asr") is { } a && Enum.TryParse<AsrMethod>(a, out var asr) && Enum.IsDefined(asr)) s = s with { Asr = asr };
         if (Str(root, "use24h") is { } u && bool.TryParse(u, out var use24h)) s = s with { Use24h = use24h };
+        if (Str(root, "location") == "device") s = s with { ManualLat = null, ManualLon = null, ManualName = null, ManualTimeZoneId = null };
 
         if (root.TryGetProperty("manualLat", out _) || root.TryGetProperty("manualLon", out _))
         {

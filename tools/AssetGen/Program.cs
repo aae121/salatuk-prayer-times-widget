@@ -18,7 +18,7 @@ var palette = new Dictionary<string, (byte R, byte G, byte B)>
     ["accent-dark"] = (0x60, 0xCD, 0xFF),
 };
 
-foreach (var icon in new[] { "fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha", "midnight", "lastthird", "settings" })
+foreach (var icon in new[] { "fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha", "midnight", "lastthird", "refresh" })
 {
     foreach (var (variant, color) in palette)
     {
@@ -103,7 +103,13 @@ static (Func<Vector2, float> Glyph, Func<Vector2, float>? Halo) Glyph(string ico
             return (p => Min(moon(p), Ring(p, new(5.5f, 20), 1.6f, 1.3f), Ring(p, new(12, 20), 1.6f, 1.3f), Disc(p, new(18.5f, 20), 2.3f),
                         Sparkle(p, new(18.4f, 5f), 1.9f, 1.1f)), null);
         }
-        case "settings":
+        case "refresh":
+        {
+            // Clockwise arrow: an open circle with the gap at the top right and an arrowhead pointing into it.
+            var c = new Vector2(12, 12.6f);
+            var tip = new Vector2(14.4f, 5.6f);
+            return (p => Min(Arc(p, c, 7f, W, -90f, -38f), Seg(p, tip, tip + new Vector2(-3f, -3f), W), Seg(p, tip, tip + new Vector2(-3f, 3f), W)), null);
+        }        case "settings":
         {
             // Gear: hub ring, body ring and eight rounded teeth.
             var c = new Vector2(12, 12);
@@ -116,7 +122,15 @@ static (Func<Vector2, float> Glyph, Func<Vector2, float>? Halo) Glyph(string ico
 static float Min(params float[] d) => d.Min();
 static float Disc(Vector2 p, Vector2 c, float r) => Vector2.Distance(p, c) - r;
 static float Ring(Vector2 p, Vector2 c, float r, float w) => MathF.Abs(Vector2.Distance(p, c) - r) - w / 2;
-static float HalfRing(Vector2 p, Vector2 c, float r, float w) => MathF.Max(Ring(p, c, r, w), p.Y - c.Y);
+// A ring with a gap between two angles (degrees, screen coordinates: -90 is straight up), with round ends.
+static float Arc(Vector2 p, Vector2 c, float r, float w, float gapFromDeg, float gapToDeg)
+{
+    var v = p - c;
+    float a = MathF.Atan2(v.Y, v.X) * 180 / MathF.PI;
+    if (a <= gapFromDeg || a >= gapToDeg) return Ring(p, c, r, w);
+    Vector2 End(float deg) => c + r * new Vector2(MathF.Cos(deg * MathF.PI / 180), MathF.Sin(deg * MathF.PI / 180));
+    return MathF.Min(Vector2.Distance(p, End(gapFromDeg)), Vector2.Distance(p, End(gapToDeg))) - w / 2;
+}static float HalfRing(Vector2 p, Vector2 c, float r, float w) => MathF.Max(Ring(p, c, r, w), p.Y - c.Y);
 
 static float Seg(Vector2 p, Vector2 a, Vector2 b, float w)
 {

@@ -8,16 +8,15 @@
       "columns": [
         {
           "type": "Column", "width": "stretch",
-          "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "Refresh location" },
           "items": [
             { "type": "TextBlock", "text": "${city}", "weight": "Bolder", "size": "Large", "wrap": false },
-            { "type": "TextBlock", "text": "${gregorian} · ${hijri}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": false }
+            { "type": "TextBlock", "text": "${gregorian} · ${hijri}", "size": "Small", "isSubtle": true, "spacing": "None", "wrap": true }
           ]
         },
         {
           "type": "Column", "width": "auto",
-          "selectAction": { "type": "Action.Execute", "verb": "openSettings", "tooltip": "Settings" },
-          "items": [ { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${settingsIconLight}", "width": "20px", "height": "20px", "altText": "Settings" }, { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${settingsIconDark}", "width": "20px", "height": "20px", "altText": "Settings" } ]
+          "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "Refresh location" },
+          "items": [ { "type": "Image", "$when": "${$host.isLightTheme}", "url": "${refreshIconLight}", "width": "18px", "height": "18px", "altText": "Refresh location" }, { "type": "Image", "$when": "${!$host.isLightTheme}", "url": "${refreshIconDark}", "width": "18px", "height": "18px", "altText": "Refresh location" } ]
         }
       ]
     },
@@ -107,6 +106,6 @@
         }
       ]
     },
-    { "type": "TextBlock", "text": "${method}", "size": "Small", "isSubtle": true, "spacing": "Small", "wrap": false }
+    { "type": "Container", "spacing": "Small", "selectAction": { "type": "Action.Execute", "verb": "openSettings", "tooltip": "Change settings" }, "items": [ { "type": "TextBlock", "text": "${method} · Settings", "size": "Small", "isSubtle": true, "wrap": true } ] }
   ]
 }

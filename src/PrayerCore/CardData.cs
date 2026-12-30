@@ -109,8 +109,8 @@ public static class CardData
             },
             ["after"] = new { name = afterName, time = Format(afterTime, s.Use24h) },
         };
-        data["settingsIconLight"] = Icons.DataUri("settings", false, true);
-        data["settingsIconDark"] = Icons.DataUri("settings", false, false);
+        data["refreshIconLight"] = Icons.DataUri("refresh", false, true);
+        data["refreshIconDark"] = Icons.DataUri("refresh", false, false);
         if (size == WidgetSize.Large)
         {
             data["tomorrowFajr"] = Format(tomorrow.Fajr, s.Use24h);

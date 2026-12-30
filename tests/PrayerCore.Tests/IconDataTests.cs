@@ -12,7 +12,7 @@ public class IconDataTests
 
     [Theory]
     [InlineData("fajr")] [InlineData("sunrise")] [InlineData("dhuhr")] [InlineData("asr")]
-    [InlineData("maghrib")] [InlineData("isha")] [InlineData("midnight")] [InlineData("lastthird")] [InlineData("settings")]
+    [InlineData("maghrib")] [InlineData("isha")] [InlineData("midnight")] [InlineData("lastthird")] [InlineData("refresh")]
     public void Every_icon_has_four_distinct_png_variants(string icon)
     {
         var variants = new[] { Icons.DataUri(icon, false, true), Icons.DataUri(icon, false, false), Icons.DataUri(icon, true, true), Icons.DataUri(icon, true, false) };

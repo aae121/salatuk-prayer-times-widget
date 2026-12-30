@@ -95,11 +95,46 @@ public class SettingsPagesTests
         Assert.Equal((null, true, Method.Karachi), (r.State.Page, r.Saved, r.Settings.Method));
     }
 
+    // The user picked "Automatic" and pressed Save expecting the device location back: that must work.
+    [Fact]
+    public void Choosing_automatic_location_on_the_settings_page_follows_the_device_again()
+    {
+        var manual = new WidgetSettings(ManualLat: 21.4, ManualLon: 39.8, ManualName: "Makkah, Saudi Arabia", ManualTimeZoneId: "Asia/Riyadh");
+        var r = Do(new(CustomizePage.Settings), "saveSettings", """{"location":"device","method":"Auto"}""", manual);
+        Assert.Equal((null, true), (r.State.Page, r.Saved));
+        Assert.Equal((null, null, null, null), (r.Settings.ManualLat, r.Settings.ManualLon, r.Settings.ManualName, r.Settings.ManualTimeZoneId));
+    }
+
+    [Fact]
+    public void Keeping_the_city_on_the_settings_page_keeps_it()
+    {
+        var manual = new WidgetSettings(ManualLat: 21.4, ManualLon: 39.8, ManualName: "Makkah, Saudi Arabia");
+        var r = Do(new(CustomizePage.Settings), "saveSettings", """{"location":"city","method":"Karachi"}""", manual);
+        Assert.Equal((21.4, "Makkah, Saudi Arabia", Method.Karachi), (r.Settings.ManualLat!.Value, r.Settings.ManualName, r.Settings.Method));
+    }
+
+    [Fact]
+    public void Location_choices_offer_the_device_and_the_chosen_city()
+    {
+        var none = JsonDocument.Parse(CustomizeForm.BuildData(Start)).RootElement;
+        Assert.Equal("device", none.GetProperty("location").GetString());
+        Assert.Equal(["device"], none.GetProperty("locations").EnumerateArray().Select(c => c.GetProperty("value").GetString()).ToArray());
+
+        var city = JsonDocument.Parse(CustomizeForm.BuildData(new WidgetSettings(ManualLat: 21.4, ManualLon: 39.8, ManualName: "Makkah, Saudi Arabia"))).RootElement;
+        Assert.Equal("city", city.GetProperty("location").GetString());
+        var choices = city.GetProperty("locations").EnumerateArray().ToArray();
+        Assert.Equal(["device", "city"], choices.Select(c => c.GetProperty("value").GetString()).ToArray());
+        Assert.Equal("Makkah, Saudi Arabia", choices[1].GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public void Method_automatic_does_not_read_like_a_location_setting() =>
+        Assert.DoesNotContain("location", CalculationMethods.DisplayName(Method.Auto), StringComparison.OrdinalIgnoreCase);
     [Fact]
     public void Settings_page_has_method_asr_and_clock_with_save_location_cancel()
     {
         var t = CustomizeForm.Template(CustomizePage.Settings);
-        Assert.Equal(["asr", "method", "use24h"], InputIds(t));
+        Assert.Equal(["asr", "location", "method", "use24h"], InputIds(t));
         Assert.Equal(["cancelCustomize", "openLocation", "saveSettings"], Verbs(t));
         Assert.Equal("none", AssociatedInputs(t, "cancelCustomize"));
     }
@@ -162,14 +197,34 @@ public class SettingsPagesTests
     [Theory]
     [InlineData(WidgetSize.Medium)]
     [InlineData(WidgetSize.Large)]
-    public void Medium_and_large_cards_have_a_gear_that_opens_settings(WidgetSize size)
+    public void Header_has_a_refresh_button_and_no_gear(WidgetSize size)
     {
-        Assert.Contains("openSettings", Verbs(CardTemplates.Get(size, hasLocation: true)));
+        var card = JsonDocument.Parse(CardTemplates.Get(size, hasLocation: true)).RootElement;
+        var refreshers = Walk(card).Where(e => e.TryGetProperty("selectAction", out var a) && a.TryGetProperty("verb", out var v) && v.GetString() == "refresh").ToList();
+        Assert.NotEmpty(refreshers);
+        Assert.All(refreshers, r => Assert.Contains("refreshIcon", r.GetRawText())); // only the arrow refreshes, not the city name
+        Assert.DoesNotContain("settingsIcon", card.GetRawText());
 
         var tz = TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
         var data = JsonDocument.Parse(CardData.Build(new DateTime(2027, 1, 15, 13, 45, 0), new LocationFix(30.0444, 31.2357, "Cairo"), tz, new WidgetSettings(), size)).RootElement;
-        Assert.Equal(Icons.DataUri("settings", false, true), data.GetProperty("settingsIconLight").GetString());
-        Assert.Equal(Icons.DataUri("settings", false, false), data.GetProperty("settingsIconDark").GetString());
+        Assert.Equal(Icons.DataUri("refresh", false, true), data.GetProperty("refreshIconLight").GetString());
+        Assert.Equal(Icons.DataUri("refresh", false, false), data.GetProperty("refreshIconDark").GetString());
+        Assert.False(data.TryGetProperty("settingsIconLight", out _));
+    }
+
+    // Customize on a widget already pinned at Large changes no size, so the host gives no signal: the footer is the way in.
+    [Fact]
+    public void Large_card_method_line_opens_settings() =>
+        Assert.Contains("openSettings", Verbs(CardTemplates.Get(WidgetSize.Large, hasLocation: true)));
+
+    [Theory]
+    [InlineData(WidgetSize.Medium)]
+    [InlineData(WidgetSize.Large)]
+    public void The_date_line_wraps_instead_of_being_cut_off(WidgetSize size)
+    {
+        var dateLine = Walk(JsonDocument.Parse(CardTemplates.Get(size, hasLocation: true)).RootElement)
+            .First(e => e.TryGetProperty("text", out var tx) && tx.GetString()!.Contains("${hijri}"));
+        Assert.True(dateLine.GetProperty("wrap").GetBoolean());
     }
 
     [Fact]
