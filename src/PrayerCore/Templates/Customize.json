@@ -34,6 +34,7 @@
         { "type": "Action.Execute", "title": "Save", "verb": "saveSettings", "style": "positive" },
         { "type": "Action.Execute", "title": "Cancel", "verb": "cancelCustomize" }
       ]
-    }
+    },
+    { "type": "TextBlock", "text": "City names from GeoNames (geonames.org), CC BY 4.0", "size": "Small", "isSubtle": true, "wrap": true, "spacing": "Medium" }
   ]
 }

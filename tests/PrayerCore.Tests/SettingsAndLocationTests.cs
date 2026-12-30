@@ -51,11 +51,19 @@ public class SettingsAndLocationTests : IDisposable
     }
 
     [Fact]
-    public async Task Manual_override_without_name_uses_coordinates()
+    public async Task Manual_override_without_name_uses_nearest_city()
     {
         var r = new LocationResolver(new FakeSource(null), new SettingsStore(_dir));
         var fix = await r.ResolveAsync(new WidgetSettings(ManualLat: 21.4225, ManualLon: 39.8262), default);
-        Assert.Equal("21.42°, 39.83°", fix!.DisplayName);
+        Assert.Equal("Makkah, Saudi Arabia", fix!.DisplayName);
+    }
+
+    [Fact]
+    public async Task Manual_override_far_from_any_city_uses_coordinates()
+    {
+        var r = new LocationResolver(new FakeSource(null), new SettingsStore(_dir));
+        var fix = await r.ResolveAsync(new WidgetSettings(ManualLat: 23.0, ManualLon: 12.0), default);
+        Assert.Equal("23.00°, 12.00°", fix!.DisplayName);
     }
 
     [Fact]

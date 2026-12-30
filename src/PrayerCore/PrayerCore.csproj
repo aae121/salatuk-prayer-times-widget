@@ -9,6 +9,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Templates\*.json" />
     <EmbeddedResource Include="Icons\*.png" />
+    <EmbeddedResource Include="Data\cities.tsv.gz" />
   </ItemGroup>
 
 </Project>

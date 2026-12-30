@@ -14,7 +14,7 @@ public class LocationResolver(ILocationSource source, SettingsStore store)
     public async Task<LocationFix?> ResolveAsync(WidgetSettings s, CancellationToken ct)
     {
         if (s.ManualLat is double lat && s.ManualLon is double lon)
-            return new LocationFix(lat, lon, string.IsNullOrWhiteSpace(s.ManualName) ? CoordinateName(lat, lon) : s.ManualName!);
+            return new LocationFix(lat, lon, string.IsNullOrWhiteSpace(s.ManualName) ? NameFor(lat, lon) : s.ManualName!);
 
         var live = await source.TryGetAsync(ct);
         if (live is not null)
@@ -33,6 +33,9 @@ public class LocationResolver(ILocationSource source, SettingsStore store)
             return tz;
         return TimeZoneInfo.Local;
     }
+
+    /// <summary>The nearest city's name, or the coordinates when no city is close.</summary>
+    public static string NameFor(double lat, double lon) => CityFinder.Name(lat, lon) ?? CoordinateName(lat, lon);
 
     public static string CoordinateName(double lat, double lon) =>
         string.Format(CultureInfo.InvariantCulture, "{0:F2}°, {1:F2}°", lat, lon);
