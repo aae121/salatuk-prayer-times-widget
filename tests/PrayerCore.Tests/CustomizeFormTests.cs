@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using PrayerCore;
 
 namespace PrayerCore.Tests;
@@ -52,7 +52,7 @@ public class CustomizeFormTests
     [Fact]
     public void Template_is_valid_and_data_reflects_settings()
     {
-        var t = JsonDocument.Parse(CustomizeForm.Template()).RootElement;
+        var t = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Settings)).RootElement;
         Assert.Equal("1.6", t.GetProperty("version").GetString());
 
         var d = JsonDocument.Parse(CustomizeForm.BuildData(new WidgetSettings(Method.Qatar, AsrMethod.Hanafi, true))).RootElement;

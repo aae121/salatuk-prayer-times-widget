@@ -10,13 +10,14 @@ namespace PrayerCore.Tests;
 public class CardThemeTests
 {
     [Theory]
-    [InlineData("Small")] [InlineData("Medium")] [InlineData("Large")] [InlineData("NoLocation")] [InlineData("Customize")]
+    [InlineData("Small")] [InlineData("Medium")] [InlineData("Large")] [InlineData("NoLocation")] [InlineData("Settings")] [InlineData("Location")]
     public void Templates_paint_no_container_backgrounds(string name)
     {
         var template = name switch
         {
             "NoLocation" => CardTemplates.Get(WidgetSize.Medium, hasLocation: false),
-            "Customize" => CustomizeForm.Template(),
+            "Settings" => CustomizeForm.Template(CustomizePage.Settings),
+            "Location" => CustomizeForm.Template(CustomizePage.Location),
             _ => CardTemplates.Get(Enum.Parse<WidgetSize>(name), hasLocation: true),
         };
         Assert.DoesNotMatch(new Regex("\"style\"\\s*:\\s*\"(accent|emphasis|good|attention|warning)\""), template);

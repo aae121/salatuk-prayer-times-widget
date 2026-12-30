@@ -76,7 +76,7 @@ if (q.get("only")) {
   w.appendChild(render(q.get("only"), light));
   document.getElementById("root").appendChild(w);
 } else {
-const sizes = [["small", "Small"], ["medium", "Medium"], ["large", "Large"], ["nolocation", "No location yet"], ["customize", "Customize"]];
+const sizes = [["small", "Small"], ["medium", "Medium"], ["large", "Large"], ["nolocation", "No location yet"], ["settings", "Settings page"], ["location", "Location page"]];
 for (const light of [true, false]) {
   const board = document.createElement("div");
   board.className = "board " + (light ? "light" : "dark");

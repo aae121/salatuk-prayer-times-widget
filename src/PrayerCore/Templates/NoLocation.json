@@ -13,6 +13,11 @@
         { "type": "Action.Execute", "title": "Try again", "verb": "refresh" }
       ]
     },
-    { "type": "TextBlock", "text": "Or set a city in the widget's Customize menu.", "size": "Small", "isSubtle": true, "wrap": true, "horizontalAlignment": "Center" }
+    {
+      "type": "ActionSet",
+      "horizontalAlignment": "Center",
+      "spacing": "Small",
+      "actions": [ { "type": "Action.Execute", "title": "Set a city instead", "verb": "openLocation", "associatedInputs": "none" } ]
+    }
   ]
 }

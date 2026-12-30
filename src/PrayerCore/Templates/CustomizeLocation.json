@@ -1,0 +1,29 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.6",
+  "body": [
+    { "type": "TextBlock", "text": "Location", "weight": "Bolder", "size": "Medium", "wrap": false },
+    { "type": "TextBlock", "text": "Leave latitude and longitude empty to follow this device.", "size": "Small", "isSubtle": true, "wrap": true, "spacing": "None" },
+    { "type": "Input.Text", "id": "manualName", "label": "City name (optional)", "placeholder": "e.g. Makkah", "value": "${manualName}" },
+    {
+      "type": "ColumnSet",
+      "columns": [
+        { "type": "Column", "width": "stretch", "items": [ { "type": "Input.Text", "id": "manualLat", "label": "Latitude", "placeholder": "21.4225", "value": "${manualLat}" } ] },
+        { "type": "Column", "width": "stretch", "items": [ { "type": "Input.Text", "id": "manualLon", "label": "Longitude", "placeholder": "39.8262", "value": "${manualLon}" } ] }
+      ]
+    },
+    {
+      "type": "Input.ChoiceSet", "id": "manualTz", "label": "Time zone", "style": "compact", "value": "${manualTz}",
+      "choices": [ { "$data": "${timeZones}", "title": "${title}", "value": "${value}" } ]
+    },
+    {
+      "type": "ActionSet",
+      "actions": [
+        { "type": "Action.Execute", "title": "Save", "verb": "saveSettings", "style": "positive" },
+        { "type": "Action.Execute", "title": "Back", "verb": "openSettings", "associatedInputs": "none" }
+      ]
+    },
+    { "type": "TextBlock", "text": "City names: GeoNames, CC BY 4.0", "size": "Small", "isSubtle": true, "wrap": false, "spacing": "Small" }
+  ]
+}

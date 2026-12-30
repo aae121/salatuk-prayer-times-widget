@@ -3,10 +3,26 @@ using System.Text.Json;
 
 namespace PrayerCore;
 
-/// <summary>The widget's Customize card: template, data, and parsing of the submitted inputs.</summary>
+/// <summary>The two settings pages shown inside the card; each is short enough for a medium widget.</summary>
+public enum CustomizePage { Settings, Location }
+
+/// <summary>The widget's settings pages: templates, data, navigation, and parsing of the submitted inputs.</summary>
 public static class CustomizeForm
 {
-    public static string Template() => CardTemplates.Load("Customize");
+    public static string Template(CustomizePage page) => CardTemplates.Load($"Customize{page}");
+
+    /// <summary>
+    /// Where a card action leads: the page to show next (null = the prayer card) and whether the submitted
+    /// inputs should be saved. Moving on to Location keeps the Settings page's choices; Back and Cancel discard.
+    /// </summary>
+    public static (CustomizePage? Page, bool Save) Next(CustomizePage? page, string verb) => verb switch
+    {
+        "openSettings" => (CustomizePage.Settings, false),
+        "openLocation" => (CustomizePage.Location, true),
+        "saveSettings" => (null, true),
+        "cancelCustomize" => (null, false),
+        _ => (page, false),
+    };
 
     public static string BuildData(WidgetSettings s) => JsonSerializer.Serialize(new
     {

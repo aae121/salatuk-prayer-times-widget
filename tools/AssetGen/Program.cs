@@ -18,7 +18,7 @@ var palette = new Dictionary<string, (byte R, byte G, byte B)>
     ["accent-dark"] = (0x60, 0xCD, 0xFF),
 };
 
-foreach (var icon in new[] { "fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha", "midnight", "lastthird" })
+foreach (var icon in new[] { "fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha", "midnight", "lastthird", "settings" })
 {
     foreach (var (variant, color) in palette)
     {
@@ -102,6 +102,12 @@ static (Func<Vector2, float> Glyph, Func<Vector2, float>? Halo) Glyph(string ico
             Func<Vector2, float> moon = p => MathF.Max(Disc(p, new(11, 9.5f), 6.2f), -Disc(p, new(14.6f, 6.8f), 5.2f));
             return (p => Min(moon(p), Ring(p, new(5.5f, 20), 1.6f, 1.3f), Ring(p, new(12, 20), 1.6f, 1.3f), Disc(p, new(18.5f, 20), 2.3f),
                         Sparkle(p, new(18.4f, 5f), 1.9f, 1.1f)), null);
+        }
+        case "settings":
+        {
+            // Gear: hub ring, body ring and eight rounded teeth.
+            var c = new Vector2(12, 12);
+            return (p => Min(Ring(p, c, 2.4f, W), Ring(p, c, 5.8f, W), Rays(p, c, 7.0f, 8.4f, 3.0f, 8, 22.5f)), null);
         }
         default: throw new ArgumentException(icon);
     }

@@ -1,4 +1,4 @@
-﻿// Writes card templates + sample data (Cairo, 15 Jan 2027 13:45) as a JS file for preview/preview.html.
+// Writes card templates + sample data (Cairo, 15 Jan 2027 13:45) as a JS file for preview/preview.html.
 using System.Text.Json;
 using PrayerCore;
 
@@ -12,7 +12,8 @@ var cards = new Dictionary<string, object>();
 foreach (var size in Enum.GetValues<WidgetSize>())
     cards[size.ToString().ToLowerInvariant()] = new { template = JsonDocument.Parse(CardTemplates.Get(size, true)).RootElement, data = JsonDocument.Parse(CardData.Build(now, fix, tz, s, size)).RootElement };
 cards["nolocation"] = new { template = JsonDocument.Parse(CardTemplates.Get(WidgetSize.Medium, false)).RootElement, data = JsonDocument.Parse(CardData.BuildNoLocation()).RootElement };
-cards["customize"] = new { template = JsonDocument.Parse(CustomizeForm.Template()).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s)).RootElement };
+cards["settings"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Settings)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s)).RootElement };
+cards["location"] = new { template = JsonDocument.Parse(CustomizeForm.Template(CustomizePage.Location)).RootElement, data = JsonDocument.Parse(CustomizeForm.BuildData(s)).RootElement };
 
 Directory.CreateDirectory(outDir);
 File.WriteAllText(Path.Combine(outDir, "cards.js"), "window.CARDS = " + JsonSerializer.Serialize(cards) + ";");

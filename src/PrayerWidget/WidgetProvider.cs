@@ -24,7 +24,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
         public string Id = id;
         public HostSize Size = size;
         public bool Active = active;
-        public bool Customizing;
+        public CustomizePage? Page; // a settings page is showing instead of the prayer card
         public string? LastPushed;
     }
 
@@ -91,13 +91,17 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
             case "openLocationSettings":
                 _ = Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
                 break;
-            case "saveSettings":
-                Store.Save(CustomizeForm.Parse(args.Data ?? "{}", Store.Load()));
-                SetCustomizing(id, false);
-                _ = RefreshLocationAsync(force: true);
-                break;
-            case "cancelCustomize":
-                SetCustomizing(id, false);
+            default:
+                CustomizePage? current;
+                lock (Gate) current = Widgets.TryGetValue(id, out var w) ? w.Page : null;
+                var (page, save) = CustomizeForm.Next(current, args.Verb);
+                if (save)
+                {
+                    try { Store.Save(CustomizeForm.Parse(args.Data ?? "{}", Store.Load())); }
+                    catch (Exception e) { Log.Write($"Save failed: {e.Message}"); }
+                }
+                SetPage(id, page);
+                if (save) _ = RefreshLocationAsync(force: true);
                 break;
         }
     }
@@ -138,14 +142,14 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
     public void OnCustomizationRequested(WidgetCustomizationRequestedArgs args)
     {
         Log.Write($"CustomizationRequested {args.WidgetContext.Id} size={args.WidgetContext.Size} known={Widgets.ContainsKey(args.WidgetContext.Id)}");
-        SetCustomizing(args.WidgetContext.Id, true);
+        SetPage(args.WidgetContext.Id, CustomizePage.Settings);
     }
 
-    static void SetCustomizing(string id, bool on)
+    static void SetPage(string id, CustomizePage? page)
     {
         lock (Gate)
         {
-            if (Widgets.TryGetValue(id, out var w)) w.Customizing = on;
+            if (Widgets.TryGetValue(id, out var w)) w.Page = page;
         }
         Push(id);
     }
@@ -201,9 +205,9 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
         {
             var settings = Store.Load();
             string template, data;
-            if (w.Customizing)
+            if (w.Page is CustomizePage page)
             {
-                template = CustomizeForm.Template();
+                template = CustomizeForm.Template(page);
                 data = CustomizeForm.BuildData(settings);
             }
             else if (fix is null)
@@ -219,7 +223,7 @@ public sealed class WidgetProvider : IWidgetProvider, IWidgetProvider2
                 data = CardData.Build(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz), fix, tz, settings, size);
             }
             WidgetManager.GetDefault().UpdateWidget(new WidgetUpdateRequestOptions(id) { Template = template, Data = data });
-            string kind = w.Customizing ? "Customize" : fix is null ? "NoLocation" : Map(w.Size).ToString();
+            string kind = w.Page is CustomizePage shown ? shown.ToString() : fix is null ? "NoLocation" : Map(w.Size).ToString();
             if (kind != w.LastPushed) { w.LastPushed = kind; Log.Write($"Pushed {kind} to {id}"); }
         }
         catch (Exception e) { Log.Write($"Update {id} failed: {e.Message}"); }
